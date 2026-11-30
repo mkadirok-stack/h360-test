@@ -7,22 +7,21 @@
 (function () {
   'use strict';
   const S = (window.STAFF = window.STAFF || {});
-  const GX = 13, GY = 14, TW = 26, TH = 13, ZH = 26;
+  const GX = 26, GY = 18, TW = 26, TH = 13, ZH = 26;
   const GOVDE = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#64748b', '#0ea5e9', '#84cc16', '#e11d48', '#06b6d4'];
   const SAC = ['#2b1b10', '#5a3318', '#c9a227', '#161616', '#7a3b1d', '#3b2a4a', '#8a8a8a', '#2b1b10', '#5a3318', '#161616', '#c9a227', '#7a3b1d', '#161616'];
   const TEN = ['#e8b48a', '#c98f63', '#f1c9a0', '#8d5a3b', '#e8b48a', '#f1c9a0', '#c98f63', '#e8b48a', '#8d5a3b', '#f1c9a0', '#e8b48a', '#c98f63', '#f1c9a0'];
   const EKRAN = { ok: '#6ee7a0', warn: '#fbbf24', bad: '#f87171', off: '#2e2c3a' };
-  // Masa konumu [x, y, genişlik]; ajan sırası renk/görünüm için sabit
+  // Masa konumu [x, y, genişlik]; her ekip kendi odasında. Sıra renk/görünüm için sabit.
   const YER = {
-    ceo_ajani: [4.3, 1.3, 2.6], raporcu_ajani: [0.9, 4.1, 2],
-    kur_ajani: [4.6, 4.1, 2], katalog_ajani: [8.2, 4.1, 2],
-    pazarlama_seller: [0.9, 6.9, 2], pazarlama_buyer: [4.6, 6.9, 2], satis_ajani: [8.2, 6.9, 2],
-    kesif_ajani: [0.9, 9.5, 2], haber_ajani: [4.6, 9.5, 2], tds_ajani: [8.2, 9.5, 2],
-    pencere_bekcisi: [0.9, 12.1, 2], ilan_takipcisi: [4.6, 12.1, 2], siparis_takipcisi: [8.2, 12.1, 2]
+    ceo_ajani: [2.45, 2.6, 2.6], denetci_ajani: [9.7, 2.6, 2], arge_ekibi: [16.2, 2.6, 2],
+    pazarlama_seller: [1.0, 10.6, 2], pazarlama_buyer: [4.8, 10.6, 2], satis_ajani: [1.0, 14.4, 2], kesif_ajani: [4.8, 14.4, 2],
+    katalog_ajani: [9.4, 10.6, 2], pencere_bekcisi: [13.4, 10.6, 2], ilan_takipcisi: [9.4, 14.4, 2], siparis_takipcisi: [13.4, 14.4, 2],
+    kur_ajani: [18.0, 10.6, 2], haber_ajani: [21.8, 10.6, 2], tds_ajani: [18.0, 14.4, 2], raporcu_ajani: [21.8, 14.4, 2]
   };
   const SIRA = Object.keys(YER);
-  const KAPI = { x: 0.45, y: 6.1 };                                  // batı duvarındaki kapı (içeri giriş noktası)
-  const DINLEN = [{ x: 10.8, y: 5.0 }, { x: 11.7, y: 6.2 }, { x: 11.5, y: 8.0 }, { x: 10.8, y: 9.2 }];   // boşta gezinti noktaları (dinlenme alanı)
+  const KAPI = { x: 0.45, y: 8.0 };                                  // batı duvarındaki giriş (koridor başı)
+  const DINLEN = [{ x: 23.6, y: 3.7 }, { x: 22.0, y: 2.6 }, { x: 24.3, y: 4.8 }, { x: 22.8, y: 8.0 }];   // boşta gezinti noktaları (ortak alan)
   const DURUM_AD = { work: 'ÇALIŞIYOR', idle: 'BEKLİYOR', arrive: 'GELİYOR', ship: 'TAMAMLADI', warn: 'SESSİZ', bad: 'HATA', off: 'UYUYOR' };
 
   // ---------------- stil (sahne HTML'inin kendi stili; iki sitede de aynı)
@@ -49,6 +48,7 @@
       '@keyframes s2yeni{0%{background:#fde68a}100%{background:transparent}}.s2pe.yeni{animation:s2yeni 3.5s ease-out}.s2pb{padding:18px 6px;text-align:center;font-size:12px;color:#8a7458}' +
       '.s2pf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-top:2px solid #e2d3b8}.s2pd{border:2px solid #6b4b2a;background:#f59e0b;color:#2a1c10;font:800 12px system-ui,sans-serif;border-radius:8px;padding:6px 12px;min-height:0}.s2pc{font-size:10.5px;color:#8a7458}' +
       '.s2b.mini{padding:1px 6px 2px;border-width:1.5px;border-radius:6px;opacity:.9}.s2b.mini .m,.s2b.mini .c{display:none}.s2b.mini .a{font:700 10px system-ui,sans-serif;color:#2a1c10}.s2b.mini::after{bottom:-6px;border-width:4px;margin-left:-4px}.s2b.mini.off{background:#ddd5ea;border-color:#5a5170}.s2b.mini.off .a{color:#5a5170}.s2b.mini.off .a::before{content:"zZ ";font-weight:800}';
+    st.textContent += '.s2r{position:absolute;transform:translate(-50%,-50%);background:rgba(27,21,48,.78);color:#fff8ea;border:1px solid rgba(255,248,234,.5);border-radius:6px;padding:1px 7px;font:800 10px system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;pointer-events:none}';
     document.head.appendChild(st);
   }
 
@@ -66,25 +66,59 @@
   const HALI = [];            // zemine yassı: {x,y,w,d,c}
   function mobilya(x, y, z, w, d, h, c, engel) { MOB.push({ x, y, z, w, d, h, c: col(c) }); if (engel !== false) OBST.push([x, y, w, d]); }
   SIRA.forEach(k => { const [x, y, w] = YER[k]; OBST.push([x - 0.05, y - 0.05, w + 0.1, 1.1]); });
-  // dinlenme alanı (doğu): halı, kanepe, sehpa, su sebili, toplantı masası, sunucu dolabı
-  HALI.push({ x: 10.9, y: 3.4, w: 2.0, d: 3.4, c: '#8b2f3c' }, { x: 11.1, y: 3.6, w: 1.6, d: 3.0, c: '#a63f4d' }, { x: 10.9, y: 9.6, w: 2.1, d: 2.8, c: '#2f5d62' });
-  mobilya(12.2, 3.4, 0, 0.8, 2.6, 0.45, '#3f6f8f'); mobilya(12.7, 3.4, 0.45, 0.3, 2.6, 0.55, '#3f6f8f');   // kanepe + sırt
-  mobilya(11.3, 4.4, 0, 0.7, 0.9, 0.3, '#7d4a26');                                                       // sehpa
-  mobilya(12.1, 8.4, 0, 0.5, 0.5, 1.1, '#9fb7c9');                                                       // su sebili
-  mobilya(11.0, 10.2, 0, 1.9, 1.1, 0.62, '#a8622f');                                                     // toplantı masası
-  [[11.1, 9.75], [11.8, 9.75], [12.5, 9.75], [11.1, 11.35], [11.8, 11.35], [12.5, 11.35]].forEach(p => mobilya(p[0], p[1], 0, 0.4, 0.4, 0.5, '#2f2f3a', false));
-  mobilya(12.2, 6.9, 0, 0.8, 0.9, 1.7, '#2a2a34');                                                       // sunucu dolabı
-  [[10.3, 0.3], [0.15, 13.2], [12.3, 13.0], [0.2, 0.25]].forEach(p => { mobilya(p[0], p[1], 0, 0.5, 0.5, 0.35, '#8a4b2a'); MOB.push({ x: p[0] + 0.05, y: p[1] + 0.05, z: 0.35, w: 0.4, d: 0.4, h: 0.5, c: col('#2e8b57') }, { x: p[0] + 0.12, y: p[1] + 0.12, z: 0.85, w: 0.26, d: 0.26, h: 0.35, c: col('#3fa66a') }); });
-  // duvar parçaları: N (y=0), W (x=0), E (x=GX), S (y=GY)
-  const PENC = ['#f6c76b', '#ffd98a', '#e7b25a'];
-  DEKOR.push({ duvar: 'N', p0: 0.8, p1: 2.8, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'N', p0: 8.0, p1: 10.0, z0: 1.3, z1: 2.8, c: PENC },
-    { duvar: 'N', p0: 4.1, p1: 6.8, z0: 1.2, z1: 2.9, c: ['#e9e2d0', '#d8cfb8', '#bfb59a'] },
-    { duvar: 'W', p0: 2.0, p1: 4.0, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'W', p0: 8.3, p1: 10.3, z0: 1.3, z1: 2.8, c: PENC },
-    { duvar: 'W', p0: 5.4, p1: 6.8, z0: 0, z1: 2.4, c: ['#8a5a30', '#7a4c27', '#5c391b'] },
-    { duvar: 'E', p0: 4.1, p1: 6.1, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'E', p0: 9.0, p1: 11.0, z0: 1.3, z1: 2.8, c: PENC },
-    { duvar: 'S', p0: 2.0, p1: 4.0, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'S', p0: 8.0, p1: 10.0, z0: 1.3, z1: 2.8, c: PENC });
-  // kitaplıklar (duvara dayalı, yürünmez)
-  mobilya(10.7, 0.12, 0, 1.8, 0.5, 2.0, '#7d4a26'); mobilya(12.5, 1.0, 0, 0.5, 1.9, 2.0, '#7d4a26');
+  // ---- odalar (her ekibin ayrı odası). z: zemin renkleri [açık, koyu]
+  const ODALAR = [
+    { ad: 'CEO Odası', x: 0, y: 0, w: 7.5, d: 7, z: ['#c9b08a', '#bda27a'] },
+    { ad: 'Denetim Odası', x: 7.5, y: 0, w: 6.5, d: 7, z: ['#b9c4d6', '#aebacd'] },
+    { ad: 'Ar-Ge Laboratuvarı', x: 14, y: 0, w: 6.5, d: 7, z: ['#b8d4c4', '#aacbb8'] },
+    { ad: 'Dinlenme ve Toplantı', x: 20.5, y: 0, w: 5.5, d: 9, z: ['#e7cf9d', '#ddc28c'] },
+    { ad: 'Satış ve Pazarlama', x: 0, y: 9, w: 8.5, d: 9, z: ['#e3c0a0', '#d9b392'] },
+    { ad: 'İlan ve Sipariş Operasyonu', x: 8.5, y: 9, w: 8.5, d: 9, z: ['#d4cdb0', '#c9c1a2'] },
+    { ad: 'Piyasa, İçerik ve Rapor', x: 17, y: 9, w: 9, d: 9, z: ['#c4b9dc', '#b8abd2'] }
+  ];
+  const KORIDOR = ['#dcd3c4', '#d0c6b5'];
+  const odaBul = (x, y) => ODALAR.find(o => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.d);
+  // ---- bölme duvarları (alçak, kapı boşluklu; 1 birimlik parçalara bölünür ki derinlik sıralaması doğru kalsın)
+  const BOLME = '#c9bde0', BH = 1.15, BT = 0.2;
+  function bolmeYatay(y, x0, x1) { for (let x = x0; x < x1 - 1e-6; x += 1) { const w = Math.min(1, x1 - x); mobilya(x, y - BT / 2, 0, w, BT, BH, BOLME); } }
+  function bolmeDikey(x, y0, y1) { for (let y = y0; y < y1 - 1e-6; y += 1) { const d = Math.min(1, y1 - y); mobilya(x - BT / 2, y, 0, BT, d, BH, BOLME); } }
+  [[0, 3.2], [4.8, 10.0], [11.6, 16.5], [18.1, 20.5]].forEach(s => bolmeYatay(7, s[0], s[1]));      // üst sıra odalarının güney duvarı (kapılar: 3.2-4.8, 10-11.6, 16.5-18.1)
+  [[0, 3.5], [5.1, 11.5], [13.1, 20.0], [21.6, 26]].forEach(s => bolmeYatay(9, s[0], s[1]));        // alt sıra odalarının kuzey duvarı (kapılar: 3.5-5.1, 11.5-13.1, 20-21.6)
+  bolmeDikey(7.5, 0, 7); bolmeDikey(14, 0, 7); bolmeDikey(20.5, 0, 7); bolmeDikey(8.5, 9, 18); bolmeDikey(17, 9, 18);
+  // ---- zemine yassı halılar
+  HALI.push({ x: 1.2, y: 1.2, w: 5.1, d: 4.6, c: '#8b2f3c' }, { x: 1.45, y: 1.45, w: 4.6, d: 4.1, c: '#a63f4d' },           // CEO halısı
+    { x: 8.6, y: 1.4, w: 4.3, d: 3.8, c: '#51627a' }, { x: 15.0, y: 1.4, w: 4.5, d: 3.6, c: '#3f7d66' },                    // denetim / ar-ge
+    { x: 22.2, y: 1.0, w: 2.6, d: 3.3, c: '#8b2f3c' }, { x: 22.4, y: 1.2, w: 2.2, d: 2.9, c: '#a63f4d' },                    // ortak alan
+    { x: 1.2, y: 10.0, w: 6.1, d: 7.0, c: '#b5735a' }, { x: 9.7, y: 10.0, w: 6.1, d: 7.0, c: '#8a8f6a' }, { x: 18.2, y: 10.0, w: 6.6, d: 7.0, c: '#7a6fa3' });
+  // ---- CEO odası
+  mobilya(0.4, 0.12, 0, 3.4, 0.5, 2.0, '#7d4a26'); mobilya(5.0, 0.12, 0, 2.0, 0.5, 2.0, '#7d4a26');                     // kitaplıklar
+  mobilya(0.4, 4.4, 0, 0.9, 2.0, 0.45, '#3f6f8f'); mobilya(0.4, 4.4, 0.45, 0.25, 2.0, 0.55, '#3f6f8f');               // kanepe
+  // ---- denetim odası
+  [8.0, 8.9, 9.8, 12.2].forEach(x => mobilya(x, 0.15, 0, 0.7, 0.5, 1.25, '#8d99a6'));                                 // dosya dolapları
+  mobilya(11.5, 4.3, 0, 1.8, 0.9, 0.62, '#9b7b57'); MOB.push({ x: 11.7, y: 4.5, z: 0.62, w: 0.5, d: 0.4, h: 0.03, c: col('#ffffff') }, { x: 12.4, y: 4.6, z: 0.62, w: 0.5, d: 0.4, h: 0.03, c: col('#f3e9c6') });   // kanıt masası + evraklar
+  // ---- ar-ge laboratuvarı
+  mobilya(15.2, 5.0, 0, 4.2, 0.8, 0.68, '#6b7f94');                                                                       // laboratuvar tezgâhı
+  ['#34d399', '#a78bfa', '#fb923c', '#38bdf8', '#f472b6'].forEach((c, n) => MOB.push({ x: 15.5 + n * 0.8, y: 5.25, z: 0.68, w: 0.28, d: 0.28, h: 0.4 + (n % 2) * 0.15, c: col(c) }));   // şişeler
+  mobilya(19.4, 0.3, 0, 0.8, 0.8, 1.4, '#2a2a34');                                                                         // test sunucusu
+  // ---- ortak alan (dinlenme + toplantı)
+  mobilya(24.9, 1.2, 0, 0.8, 2.8, 0.45, '#3f6f8f'); mobilya(25.5, 1.2, 0.45, 0.3, 2.8, 0.55, '#3f6f8f');             // kanepe + sırt
+  mobilya(23.4, 2.1, 0, 0.7, 1.0, 0.3, '#7d4a26');                                                                         // sehpa
+  mobilya(21.0, 0.5, 0, 0.5, 0.5, 1.1, '#9fb7c9');                                                                         // su sebili
+  mobilya(21.4, 5.4, 0, 3.0, 1.2, 0.62, '#a8622f');                                                                        // toplantı masası
+  [21.7, 22.6, 23.5].forEach(x => { mobilya(x, 4.9, 0, 0.4, 0.4, 0.5, '#2f2f3a', false); mobilya(x, 6.7, 0, 0.4, 0.4, 0.5, '#2f2f3a', false); });
+  mobilya(25.1, 5.0, 0, 0.8, 0.9, 1.7, '#2a2a34');                                                                         // sunucu dolabı
+  // ---- bitkiler (köşeler)
+  [[0.15, 6.2], [7.0, 0.3], [13.3, 6.2], [20.0, 0.3], [20.0, 6.2], [25.2, 8.0], [0.15, 17.2], [8.0, 17.2], [16.4, 17.2], [25.2, 17.2], [0.2, 9.3], [8.0, 9.4]].forEach(p => { mobilya(p[0], p[1], 0, 0.5, 0.5, 0.35, '#8a4b2a'); MOB.push({ x: p[0] + 0.05, y: p[1] + 0.05, z: 0.35, w: 0.4, d: 0.4, h: 0.5, c: col('#2e8b57') }, { x: p[0] + 0.12, y: p[1] + 0.12, z: 0.85, w: 0.26, d: 0.26, h: 0.35, c: col('#3fa66a') }); });
+  // ---- duvar parçaları: N (y=0), W (x=0), E (x=GX), S (y=GY)
+  const PENC = ['#f6c76b', '#ffd98a', '#e7b25a'], TAHTA = ['#e9e2d0', '#d8cfb8', '#bfb59a'], KAPIR = ['#8a5a30', '#7a4c27', '#5c391b'];
+  DEKOR.push({ duvar: 'N', p0: 1.0, p1: 3.0, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'N', p0: 4.2, p1: 4.9, z0: 1.4, z1: 2.5, c: KAPIR },
+    { duvar: 'N', p0: 9.5, p1: 12.3, z0: 1.2, z1: 2.9, c: TAHTA, not: true },            // denetim bulgu panosu (renkli notlar)
+    { duvar: 'N', p0: 15.2, p1: 19.0, z0: 1.2, z1: 2.9, c: ['#f4f4f2', '#dcdcd8', '#bdbdb8'] },   // ar-ge beyaz tahtası
+    { duvar: 'N', p0: 21.8, p1: 24.2, z0: 1.3, z1: 2.8, c: PENC },
+    { duvar: 'W', p0: 2.0, p1: 4.0, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'W', p0: 7.2, p1: 8.8, z0: 0, z1: 2.4, c: KAPIR },   // batı: pencere + giriş kapısı
+    { duvar: 'W', p0: 11.0, p1: 13.0, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'W', p0: 15.0, p1: 17.0, z0: 1.3, z1: 2.8, c: PENC },
+    { duvar: 'E', p0: 2.0, p1: 4.0, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'E', p0: 11.0, p1: 13.0, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'E', p0: 15.0, p1: 17.0, z0: 1.3, z1: 2.8, c: PENC },
+    { duvar: 'S', p0: 2.5, p1: 4.5, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'S', p0: 10.5, p1: 12.5, z0: 1.3, z1: 2.8, c: PENC }, { duvar: 'S', p0: 19.0, p1: 21.0, z0: 1.3, z1: 2.8, c: PENC });
   const NOTLAR = ['#fde047', '#fb923c', '#a3e635', '#38bdf8', '#f472b6', '#fde047'];
 
   // ---------------- yürüme (A*, 0.5'lik ızgara)
@@ -223,9 +257,8 @@
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
     const t = (simdi - D.t0) / 1000, J = proj(ctx, cw, ch), P = J.P;
     // zemin
-    for (let i = 0; i < GX; i++) for (let j = 0; j < GY; j++) { const q = [P(i, j, 0), P(i + 1, j, 0), P(i + 1, j + 1, 0), P(i, j + 1, 0)]; poly(ctx, q, (i + j) % 2 ? '#dcb88c' : '#e8cba0'); }
+    for (let i = 0; i < GX; i++) for (let j = 0; j < GY; j++) { const q = [P(i, j, 0), P(i + 1, j, 0), P(i + 1, j + 1, 0), P(i, j + 1, 0)]; const oda = odaBul(i + 0.5, j + 0.5), zr = oda ? oda.z : KORIDOR; poly(ctx, q, (i + j) % 2 ? zr[1] : zr[0]); }
     HALI.forEach(h => poly(ctx, [P(h.x, h.y, 0.01), P(h.x + h.w, h.y, 0.01), P(h.x + h.w, h.y + h.d, 0.01), P(h.x, h.y + h.d, 0.01)], h.c));
-    poly(ctx, [P(3.7, 0.4, 0.01), P(7.3, 0.4, 0.01), P(7.3, 3.2, 0.01), P(3.7, 3.2, 0.01)], '#8b2f3c'); poly(ctx, [P(3.95, 0.65, 0.01), P(7.05, 0.65, 0.01), P(7.05, 2.95, 0.01), P(3.95, 2.95, 0.01)], '#a63f4d');
     // arka duvarlar (dönüşe göre iki uzak kenar)
     const WC = ['#4a3d6e', '#352b52', '#2a2140'], dx = J.dx, dy = J.dy;
     const duvarKutu = (a, b, aw, bd) => { const Pp = J.P2, L = 'rgba(0,0,0,.18)'; poly(ctx, [Pp(a, b + bd, 3.4), Pp(a + aw, b + bd, 3.4), Pp(a + aw, b + bd, 0), Pp(a, b + bd, 0)], WC[1], L); poly(ctx, [Pp(a + aw, b + bd, 3.4), Pp(a + aw, b, 3.4), Pp(a + aw, b, 0), Pp(a + aw, b + bd, 0)], WC[2], L); poly(ctx, [Pp(a, b, 3.4), Pp(a + aw, b, 3.4), Pp(a + aw, b + bd, 3.4), Pp(a, b + bd, 3.4)], WC[0], L); };
@@ -237,8 +270,8 @@
       else if (e.duvar === 'W') { x = 0; y = e.p0; w = T; d = e.p1 - e.p0; } else { x = GX - T; y = e.p0; w = T; d = e.p1 - e.p0; }
       const r = J.rect(x, y, w, d); if (!(r.a < 0.5 || r.b < 0.5)) return;
       kutu(ctx, J, x, y, e.z0, w, d, e.z1 - e.z0, col(e.c[1]));
-      // ticket board notları (N duvarı, 4.1-6.8)
-      if (e.duvar === 'N' && e.p0 === 4.1) NOTLAR.forEach((nc, n) => kutu(ctx, J, 4.35 + (n % 3) * 0.8, 0.07, 1.5 + Math.floor(n / 3) * 0.6, 0.5, 0.03, 0.4, col(nc)));
+      // bulgu panosu notları (denetim odası, kuzey duvarı)
+      if (e.not) NOTLAR.forEach((nc, n) => kutu(ctx, J, e.p0 + 0.25 + (n % 3) * 0.85, 0.07, 1.5 + Math.floor(n / 3) * 0.6, 0.5, 0.03, 0.4, col(nc)));
     });
     // sıralı nesneler: mobilya, masa, karakter
     const items = [];
@@ -256,6 +289,10 @@
   // ---------------- balonlar + çerçeve döngüsü
   function balonlariKonumla(J) {
     const lay = D.cv && D.cv.parentNode && D.cv.parentNode.querySelector('.s2lay'); if (!lay) return;
+    lay.querySelectorAll('.s2r').forEach(r => {   // oda etiketleri: odanın ön kenarında, zemin hizasında
+      const o = ODALAR[+r.dataset.o], p = J.P(o.x + o.w / 2, o.y + o.d - 0.9, 0.05);
+      r.style.left = p[0].toFixed(0) + 'px'; r.style.top = p[1].toFixed(0) + 'px';
+    });
     lay.querySelectorAll('.s2b').forEach(b => {
       const k = b.dataset.a, c = karakter(k), seat = koltuk(k);
       const gx = c.gorunur ? c.x : seat.x, gy = c.gorunur ? c.y : seat.y, p = J.P(gx, gy, c.mod === 'oturuyor' || !c.gorunur ? 1.75 : 1.9);
@@ -307,7 +344,8 @@
       (xp ? '<span class="s2xp"><b>Lv ' + xp.seviye + '</b> ' + esc(xp.baslik) + '<span class="bar"><i style="width:' + Math.max(2, Math.min(100, Math.round(xp.oran * 100))) + '%"></i></span>' + xp.xp + ' / ' + xp.ust + ' xp</span>' : '') + '</div>';
     const ctl = '<div class="s2ctl"><button type="button" data-s2="sol" aria-label="Sola döndür">⟲</button><button type="button" data-s2="sag" aria-label="Sağa döndür">⟳</button><button type="button" data-s2="ar" aria-label="Yakınlaştır">+</button><button type="button" data-s2="az" aria-label="Uzaklaştır">−</button></div>';
     const bal = SIRA.map(k => '<button class="s2b off mini" data-a="' + k + '" data-s="" data-m=""></button>').join('');
-    return '<div class="scene2" id="scene"><canvas id="s2cv" height="420" aria-label="Ajan ofisi"></canvas>' + hud + '<div class="s2lay">' + bal + '</div>' + ctl + '</div>';
+    const odaEtiket = ODALAR.map((o, i) => '<span class="s2r" data-o="' + i + '">' + esc(o.ad) + '</span>').join('');
+    return '<div class="scene2" id="scene"><canvas id="s2cv" height="420" aria-label="Ajan ofisi"></canvas>' + hud + '<div class="s2lay">' + odaEtiket + bal + '</div>' + ctl + '</div>';
   };
   // ---------------- yan panel: seçilen ajanın yaptığı işlemler (canlı akar)
   const SEV = { ok: '#16a34a', warn: '#d98a00', error: '#d63b2b', info: '#8a8a99' };
@@ -373,7 +411,7 @@
   S.sahneBagla = function () {
     const cv = document.getElementById('s2cv'); if (!cv) return;
     D.cv = cv;
-    cv.style.height = Math.round(Math.max(330, Math.min(560, (cv.parentNode.clientWidth || 360) * 0.78))) + 'px';
+    cv.style.height = Math.round(Math.max(380, Math.min(680, (cv.parentNode.clientWidth || 360) * 0.9))) + 'px';
     const wrap = cv.parentNode;
     wrap.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => {
       const a = b.dataset.s2;
