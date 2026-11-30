@@ -475,6 +475,9 @@
     const [j, m] = await Promise.all([sb.rpc('office_jobs_list', { p_all: false }), sb.rpc('office_memory_list')]);
     if (j.error) { view.innerHTML = chips + '<p class="form-note err">' + esc(j.error.message) + '</p>'; return; }
     const isler = j.data || [], notlar = m.data || [], bugun = new Date().toISOString().slice(0, 10);
+    const uyuyor = i => !!(i.snooze_until && new Date(i.snooze_until) > new Date());
+    const snzNot = i => uyuyor(i) ? '<br><small>💤 ' + new Date(i.snooze_until).toLocaleDateString('tr-TR') + ' tarihine kadar ertelendi</small>' : '';
+    const erteleHtml = i => '<span style="white-space:nowrap"><input type="number" min="1" max="365" value="3" data-zi="' + i.id + '" aria-label="Kaç gün ertelensin" style="width:54px"> <small>gün</small> <button class="btn btn-sm" data-z="' + i.id + '">Ertele</button>' + (uyuyor(i) ? ' <button class="btn btn-sm" data-zk="' + i.id + '">Uyandır</button>' : '') + '</span>';
     const opts = '<option value="yonetici">Yönetici</option><option value="ceo_ajani">CEO</option>' + AGENTS.filter(a => a[0] !== 'ceo_ajani').map(a => '<option value="' + a[0] + '">' + esc(a[1]) + '</option>').join('');
     view.innerHTML = chips + '<div class="boardweb"><h3>Açık işler (' + isler.length + ')</h3>' +
       '<form id="jf" class="jform"><input name="t" maxlength="200" placeholder="Yeni iş: örn. Ambalaj sektörüne açıl" required><select name="o">' + opts + '</select><input name="d" type="date"><select name="p"><option value="normal">Normal</option><option value="high">Yüksek</option><option value="low">Düşük</option></select><button class="btn" type="submit">Ekle</button></form>' +
@@ -482,14 +485,22 @@
       (isler.length ? '<div class="tablewrap"><table class="table"><thead><tr><th>İş</th><th>Sorumlu</th><th>Vade</th><th>Durum</th><th>Not</th><th></th></tr></thead><tbody>' + isler.map(i => {
         const gec = i.due && i.due < bugun;
         return '<tr class="' + (gec ? 'ev error' : '') + '"><td><b>' + esc(i.title) + '</b>' + (i.priority === 'high' ? ' <span class="badge">ÖNCELİKLİ</span>' : '') + (i.source === 'ceo_ajani' ? ' <small>(CEO ekledi)</small>' : '') + (i.detail ? '<br><small>' + esc(i.detail) + '</small>' : '') + '</td>' +
-          '<td>' + esc(sahip(i.owner)) + '</td><td>' + (i.due ? new Date(i.due + 'T00:00:00').toLocaleDateString('tr-TR') + (gec ? ' ⚠ geçti' : '') : '—') + '</td><td>' + esc(IS_DURUM[i.status]) + '</td><td><small>' + esc(i.last_note || '') + '</small></td>' +
+          '<td>' + esc(sahip(i.owner)) + '</td><td>' + (i.due ? new Date(i.due + 'T00:00:00').toLocaleDateString('tr-TR') + (gec ? ' ⚠ geçti' : '') : '—') + '</td><td>' + esc(IS_DURUM[i.status]) + snzNot(i) + '</td><td><small>' + esc(i.last_note || '') + '</small></td>' +
           '<td style="white-space:nowrap">' + (i.status !== 'doing' ? '<button class="btn btn-sm" data-j="' + i.id + '" data-s="doing">Başla</button> ' : '') + '<button class="btn btn-sm" data-j="' + i.id + '" data-s="done">Bitti</button> ' +
-          (i.status !== 'blocked' ? '<button class="btn btn-sm" data-j="' + i.id + '" data-s="blocked">Engelli</button> ' : '') + '<button class="btn btn-sm" data-j="' + i.id + '" data-s="dropped">Bırak</button></td></tr>';
+          (i.status !== 'blocked' ? '<button class="btn btn-sm" data-j="' + i.id + '" data-s="blocked">Engelli</button> ' : '') + '<button class="btn btn-sm" data-j="' + i.id + '" data-s="dropped">Bırak</button> ' + erteleHtml(i) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<p class="sub">Panoda açık iş yok. CEO\'ya sohbette "şunu takip et" diyerek de iş ekletebilirsiniz.</p>') +
       '<h3 style="margin-top:28px">CEO hafızası (' + notlar.length + ')</h3><p class="hint">CEO bu notlara uyar. Karar ve tercihlerinizi buraya yazın ya da sohbette söyleyin; CEO da kendisi not alabilir.</p>' +
       (notlar.length ? '<div class="tablewrap"><table class="table"><tbody>' + notlar.map(n => '<tr><td>' + esc(n.kind) + '</td><td>' + esc(n.body) + (n.source === 'ceo_ajani' ? ' <small>(CEO yazdı)</small>' : '') + '</td><td>' + new Date(n.created_at).toLocaleDateString('tr-TR') + '</td><td><button class="btn btn-sm" data-n="' + n.id + '">Sil</button></td></tr>').join('') + '</tbody></table></div>' : '<p class="sub">Henüz not yok.</p>') +
       '<form id="nf" class="jform"><select name="k"><option value="karar">Karar</option><option value="not">Not</option><option value="hatirlatma">Hatırlatma</option></select><input name="b" maxlength="600" placeholder="Örn. Pazarlama maili şirket kurulana kadar kapalı" required><button class="btn" type="submit">Hafızaya yaz</button></form></div>';
     view.querySelectorAll('[data-j]').forEach(b => b.onclick = async () => { await sb.rpc('office_job_update', { p_id: Number(b.dataset.j), p_status: b.dataset.s }); renderBoard(chips); });
+    view.querySelectorAll('[data-z]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.z, inp = view.querySelector('input[data-zi="' + id + '"]'), gun = parseInt(inp && inp.value, 10), er = document.getElementById('jer');
+      if (!(gun >= 1 && gun <= 365)) { er.textContent = 'Gün sayısı 1 ile 365 arasında olmalı'; return; }
+      b.disabled = true; const x = await sb.rpc('office_job_snooze', { p_id: Number(id), p_days: gun });
+      if (x.error) { er.textContent = x.error.message; b.disabled = false; return; }
+      renderBoard(chips);
+    });
+    view.querySelectorAll('[data-zk]').forEach(b => b.onclick = async () => { await sb.rpc('office_job_snooze', { p_id: Number(b.dataset.zk), p_days: 0 }); renderBoard(chips); });
     view.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { await sb.rpc('office_memory_delete', { p_id: Number(b.dataset.n) }); renderBoard(chips); });
     document.getElementById('jf').onsubmit = async e => { e.preventDefault(); const f = e.target; const x = await sb.rpc('office_job_add', { p_title: f.t.value, p_owner: f.o.value, p_due: f.d.value || null, p_priority: f.p.value }); if (x.error) { document.getElementById('jer').textContent = x.error.message; return; } renderBoard(chips); };
     document.getElementById('nf').onsubmit = async e => { e.preventDefault(); const f = e.target; const x = await sb.rpc('office_memory_add', { p_kind: f.k.value, p_body: f.b.value }); if (x.error) { document.getElementById('jer').textContent = x.error.message; return; } renderBoard(chips); };
