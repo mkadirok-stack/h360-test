@@ -37,14 +37,15 @@
   function changes(f, l) {
     const out = [];
     const cur = H.effPrice(l), was = f.seen_price == null ? null : Number(f.seen_price);
-    if (cur !== null && was !== null && Math.abs(cur - was) > 0.004) {
+    if (!H.stock(l).soldout && cur !== null && was !== null && Math.abs(cur - was) > 0.004) {
       out.push(cur < was ? ['chg-down', t('Fiyat düştü: {a} → {b}', { a: money(was), b: money(cur) })]
                          : ['chg-up', t('Fiyat arttı: {a} → {b}', { a: money(was), b: money(cur) })]);
     }
     const av = l.availability || 'ready';
     if (f.seen_availability === 'incoming' && av === 'ready') out.push(['chg-down', t('Stoğa girdi: artık hazır stok')]);
     else if (f.seen_availability === 'ready' && av === 'incoming') out.push(['chg-info', t('Bağlantılıya alındı')]);
-    if (f.seen_quantity != null && Number(f.seen_quantity) !== Number(l.quantity)) out.push(['chg-info', t('Stok miktarı değişti: {a} → {b}', { a: num(f.seen_quantity), b: num(l.quantity) })]);
+    if (f.seen_quantity != null && Number(f.seen_quantity) <= 0 && Number(l.quantity) > 0) out.push(['chg-down', t('Stoğa girdi: tekrar stokta')]);
+    else if (f.seen_quantity != null && Number(f.seen_quantity) !== Number(l.quantity)) out.push(['chg-info', t('Stok miktarı değişti: {a} → {b}', { a: num(f.seen_quantity), b: num(l.quantity) })]);
     return out;
   }
 
@@ -60,7 +61,7 @@
       '<p class="chips"><span class="chip ' + sk.cls + '">' + esc(sk.label) + '</span></p>' +
       (r.ch.length ? '<p>' + r.ch.map(c => '<span class="chg ' + c[0] + '">' + esc(c[1]) + '</span>').join('') + '</p>' : '<p class="meta">' + t('Değişiklik yok') + '</p>') +
       '<p class="meta">' + num(l.quantity) + ' ' + esc(t(l.unit)) + (l.city ? ' · ' + t('Depo teslim') + ': ' + esc(l.city) : '') + '</p>' +
-      (H.fiyatYok(l) ? '<div class="price"><span class="meta">🔒 ' + esc(H.fiyatNotu()) + '</span></div>'
+      (sk.soldout ? '' : H.fiyatYok(l) ?'<div class="price"><span class="meta">🔒 ' + esc(H.fiyatNotu()) + '</span></div>'
         : '<div class="price"><strong>' + money(H.effPrice(l)) + '</strong><small>' + u + ' + %' + Number(l.vat_pct ?? 20) + ' ' + 'KDV</small></div>') +
       '<div class="actions">' + (r.ch.length ? '<button class="btn btn-sm" data-seen="' + l.id + '">' + t('Görüldü') + '</button>' : '') +
       '<a class="btn btn-sm" href="ilan.html?id=' + l.id + '">Detay</a>' +

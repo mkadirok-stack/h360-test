@@ -54,7 +54,12 @@
     (l.category ? '<span class="badge">' + esc(l.category) + '</span>' : '') +
     '<h2>' + esc(l.title) + '</h2>' +
     '<p class="meta">' + t('İlan #{id} · {d}', { id: l.id, d: dateTR(l.published_at) }) + '</p>' +
-    (gizli
+    (H.stock(l).soldout
+      ? '<div class="pricebox"><p><span class="chip chip-out">' + t('STOK BİTTİ') + '</span> ' + t('Bu ürün için şu anda sipariş verilemez.') + '</p>' +
+        '<button type="button" class="btn" id="stockalert" disabled>' + t('Gelince haber ver') + '</button> ' +
+        '<a class="btn btn-ghost wa-cta" target="_blank" rel="noopener" href="' + waLink(msg) + '">WhatsApp ile sor</a>' +
+        '<p class="hint" id="stockalert-note">' + t('Ürün stoğa girince Favorilerim sayfasında görürsünüz; uygulamada bildirimler açıksa telefonunuza da bildirim gelir.') + '</p></div>'
+      : gizli
       ? '<div class="pricebox"><div class="price big"><span class="meta">🔒 ' + esc(H.fiyatNotu()) + '</span></div>' +
         '<a class="btn wa-cta" target="_blank" rel="noopener" href="' + waLink(msg) + '">WhatsApp ile sor</a><p class="hint">' + t('Talebinizde en kısa sürede dönüş sağlanacaktır.') + '</p></div>'
       : '<div class="pricebox"><div class="price big">' + price + '<small>' + u + '</small>' +
@@ -64,7 +69,6 @@
     (l.city ? '<div><dt>Depo teslim</dt><dd>' + esc(l.city) + '</dd></div>' : '') + '</dl>' +
     (l.description ? '<h3>Açıklama</h3><p class="desc">' + esc(l.description) + '</p>' : '');
   // Palet bazlı fiyat tablosu + hesaplayıcı (minimum sipariş 1 palet) — fiyat gizliyken gösterilmez
-  if (H.stock(l).soldout) box.insertAdjacentHTML('beforeend', '<p class="hint"><span class="chip chip-out">' + t('STOK BİTTİ') + '</span> ' + t('Bu ürün için şu anda sipariş verilemez.') + '</p>');
   if (!gizli && !H.stock(l).soldout) {
   const pq = Number(l.pallet_qty || 1), fxr = H.fx && H.fx.usd_sell;
   const tiers = [{ min_pallets: 1, price: l.list_price, campaign: l.campaign_price }].concat(l.price_tiers_public || []);
@@ -120,6 +124,27 @@
     const on = await H.toggleFav(l); if (on === null) return;
     $('favbtn').textContent = (on ? '★ ' + t('Favorilerden çıkar') : '☆ ' + t('Favorilere ekle'));
   });
+  // "Gelince haber ver" (stok_alerts); talep açılınca ilan favorilere de eklenir
+  if (H.stock(l).soldout) {
+    const b = $('stockalert');
+    let open = !!(await sb.from('stock_alerts').select('id').eq('listing_id', l.id).is('notified_at', null).maybeSingle()).data;
+    const show = () => { b.disabled = false; b.textContent = open ? t('Haber verilecek ✓ (iptal et)') : t('Gelince haber ver'); };
+    show();
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      let r = await sb.from('stock_alerts').delete().eq('listing_id', l.id);
+      if (!r.error && !open) {
+        r = await sb.from('stock_alerts').insert({ listing_id: l.id });
+        if (!r.error) {
+          if (!(await H.loadFavs()).has(l.id)) await H.toggleFav(l);
+          else await sb.from('favorites').update({ seen_quantity: l.quantity }).eq('listing_id', l.id);
+          $('favbtn').textContent = '★ ' + t('Favorilerden çıkar');
+        }
+      }
+      if (r.error) { $('stockalert-note').textContent = r.error.message; b.disabled = false; return; }
+      open = !open; show();
+    });
+  }
   // TDS: üreticinin bağlantısı (TDS ajanı bulur) ve/veya satıcının yüklediği PDF
   const tds = [];
   if (l.product_tds_url) tds.push('<a class="btn btn-sm" target="_blank" rel="nofollow noopener" href="' + esc(l.product_tds_url) + '">' + t('TDS (üretici)') + '</a>');
