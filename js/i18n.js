@@ -252,6 +252,8 @@
     // ---- Haberler
     'Nasıl Çalışır': ['How It Works', 'Comment ça marche', 'كيف يعمل'],
     'Hazır stok': ['Ready stock', 'Stock disponible', 'مخزون جاهز'],
+    'STOK BİTTİ': ['SOLD OUT', 'ÉPUISÉ', 'نفد المخزون'],
+    'Bu ürün için şu anda sipariş verilemez.': ['This product cannot be ordered right now.', 'Ce produit ne peut pas être commandé pour le moment.', 'لا يمكن طلب هذا المنتج حالياً.'],
     'Bağlantılı': ['On order (incoming)', 'En commande (à venir)', 'قيد الطلب (قادم)'],
     'Bağlantılı: {d} tarihinde stoğa girer': ['On order: arrives in stock on {d}', 'En commande : en stock le {d}', 'قيد الطلب: يصل إلى المخزون في {d}'],
     'Stok durumu': ['Stock status', 'État du stock', 'حالة المخزون'],

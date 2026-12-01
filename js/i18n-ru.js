@@ -235,6 +235,8 @@ window.I18N_RU = {
   'Lütfen ilgilendiğiniz en az bir ürün grubunu seçin.': 'Пожалуйста, выберите хотя бы одну интересующую вас группу продукции.',
   'Nasıl Çalışır': 'Как это работает',
   'Hazır stok': 'Готов на складе',
+  'STOK BİTTİ': 'НЕТ В НАЛИЧИИ',
+  'Bu ürün için şu anda sipariş verilemez.': 'Сейчас этот товар заказать нельзя.',
   'Bağlantılı': 'Ожидается (по договору)',
   'Bağlantılı: {d} tarihinde stoğa girer': 'Ожидается: поступит на склад {d}',
   'Stok durumu': 'Статус наличия',

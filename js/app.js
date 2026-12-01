@@ -155,8 +155,11 @@
   }
 
   // Stok durumu: ready = hazır stok, incoming = bağlantılı (beklenen tarihte stoğa girer)
-  const stock = l => (l && l.availability === 'incoming' && l.expected_date)
-    ? { incoming: true, cls: 'chip-warn', label: tt('Bağlantılı: {d} tarihinde stoğa girer', { d: new Date(l.expected_date + 'T00:00:00').toLocaleDateString(L) }) }
+  // miktar 0 = stok bitti (sipariş kapalı)
+  const soldOut = l => !!l && l.quantity !== null && l.quantity !== undefined && Number(l.quantity) <= 0;
+  const stock = l => soldOut(l) ? { soldout: true, incoming: false, cls: 'chip-out', label: tt('STOK BİTTİ') }
+    : (l && l.availability === 'incoming' && l.expected_date)
+    ?{ incoming: true, cls: 'chip-warn', label: tt('Bağlantılı: {d} tarihinde stoğa girer', { d: new Date(l.expected_date + 'T00:00:00').toLocaleDateString(L) }) }
     : { incoming: false, cls: 'chip-ok', label: tt('Hazır stok') };
   // Favoriler (yalnızca giriş yapmış üyeler; RLS ile herkes kendi satırlarını görür)
   // Fiyat gizli dönemde (hafta sonu + her gün 17:00-08:00) sunucu fiyat alanlarını boş döndürür.
