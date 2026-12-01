@@ -16,6 +16,24 @@
   <div class="container">
     <h2>İlanlar</h2>
     <p class="sub">Yayındaki hammadde ilanları. Sorularınız ve teklifleriniz için WhatsApp'tan bize yazabilirsiniz.</p>
+    <details class="card talep" id="talep">
+      <summary>Aradığınız ürün stokta yok mu? Talebinizi bize iletin</summary>
+      <p class="sub">Talebiniz yayınlanmaz, yalnızca bize ulaşır. Ürünü temin edebilirsek sizinle iletişime geçeriz.</p>
+      <form id="talepform">
+        <div class="filters">
+          <input name="material" required maxlength="80" list="talepmat" placeholder="Ürün grubu (örn. PP) *" aria-label="Ürün grubu">
+          <input name="brand" maxlength="80" placeholder="Marka" aria-label="Marka">
+          <input name="code" maxlength="80" placeholder="Ürün kodu" aria-label="Ürün kodu">
+          <input name="quantity" required type="number" step="any" min="0.001" max="1000000" placeholder="Miktar *" aria-label="Miktar">
+          <select name="unit" aria-label="Birim"><option value="ton">ton</option><option value="kg">kg</option></select>
+          <input name="city" maxlength="80" placeholder="Teslim şehri" aria-label="Teslim şehri">
+        </div>
+        <datalist id="talepmat"></datalist>
+        <textarea name="note" maxlength="1000" rows="3" placeholder="Not (MFI, kullanım alanı, termin...)" aria-label="Not"></textarea>
+        <button class="btn" type="submit">Talebi gönder</button>
+        <p class="form-note" id="talepnote" role="status"></p>
+      </form>
+    </details>
     <div class="filters">
       <input id="q" type="search" placeholder="Ara: ürün, şehir...">
       <select id="cat"><option value="">Tüm kategoriler</option></select>
@@ -41,6 +59,23 @@
   const me = await H.init({ require: 'login' });
   if (!me) return;
 
+  // Stokta olmayan ürün talebi (ilanlar yüklenemese de çalışır)
+  const tform = document.getElementById('talepform'), tnote = document.getElementById('talepnote');
+  tform.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = tform.querySelector('button'); btn.disabled = true;
+    const veri = {};
+    new FormData(tform).forEach((v, k) => { veri[k] = String(v).trim() || null; });
+    veri.quantity = Number(veri.quantity);
+    const r = await sb.from('product_requests').insert(veri);
+    btn.disabled = false;
+    tnote.className = 'form-note ' + (r.error ? 'err' : 'ok');
+    tnote.textContent = !r.error ? t('Talebiniz bize ulaştı. En kısa sürede sizinle iletişime geçeceğiz.')
+      : /TALEP_SINIRI/.test(r.error.message) ? t('Bugünlük talep sınırına ulaştınız. Lütfen bizimle iletişime geçin.')
+      : t('Gönderilemedi: {m}', { m: r.error.message });
+    if (!r.error) tform.reset();
+  });
+
   const { data, error } = await sb.from('public_listings').select('*').order('published_at', { ascending: false });
   const list = document.getElementById('list'), q = document.getElementById('q'), cat = document.getElementById('cat');
   if (error) { list.innerHTML = '<p class="form-note err">İlanlar yüklenemedi.</p>'; return; }
@@ -54,6 +89,7 @@
   uniq(l => l.brand).forEach(v => brandsel.insertAdjacentHTML('beforeend', '<option>' + esc(v) + '</option>'));
   uniq(l => l.material).forEach(v => matsel.insertAdjacentHTML('beforeend', '<option>' + esc(v) + '</option>'));
   uniq(l => (l.attrs || {}).KULLANIM).forEach(v => usagesel.insertAdjacentHTML('beforeend', '<option value="' + esc(v) + '">' + esc(t(v)) + '</option>'));
+  uniq(l => l.material).forEach(v => document.getElementById('talepmat').insertAdjacentHTML('beforeend', '<option value="' + esc(v) + '"></option>'));
   const mfiOk = l => {
     const lo = parseFloat(mfimin.value), hi = parseFloat(mfimax.value);
     if (isNaN(lo) && isNaN(hi)) return true;

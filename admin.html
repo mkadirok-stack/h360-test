@@ -33,12 +33,12 @@
   const $ = s => document.querySelector(s);
   const view = $('#view'), tabsEl = $('#tabs'), msg = $('#msg');
   const say = (m, c) => { msg.textContent = m || ''; msg.className = 'form-note ' + (c || ''); };
-  let listings = [], categories = [], members = [], ordersL = [], tab = 'agents';
+  let listings = [], categories = [], members = [], ordersL = [], talepL = [], talepHata = '', tab = 'agents';
   const mf = { role: '', consent: '', q: '' };
   let prospects = [], mailLog = [];
   let requests = [], sectorsL = [], materialsL = [], brandsL = [], productsL = [];
 
-  const TABS = [['agents', 'Ajan Ofisi'], ['pending', 'Bekleyen'], ['published', 'Yayında'], ['rejected', 'Reddedilen'], ['orders', 'Siparişler'], ['members', 'Üyeler'], ['catalog', 'Katalog'], ['marketing', 'Pazarlama'], ['prices', 'Fiyat Duyuruları'], ['news', 'Haberler'], ['stats', 'İstatistik']];
+  const TABS = [['agents', 'Ajan Ofisi'], ['pending', 'Bekleyen'], ['published', 'Yayında'], ['rejected', 'Reddedilen'], ['orders', 'Siparişler'], ['requests', 'Ürün Talepleri'], ['members', 'Üyeler'], ['catalog', 'Katalog'], ['marketing', 'Pazarlama'], ['prices', 'Fiyat Duyuruları'], ['news', 'Haberler'], ['stats', 'İstatistik']];
   const num = v => (v === '' || v === null || v === undefined) ? null : Number(v);
   const listOf = (sp, m) => Math.round(sp * (1 + m / 100) * 100) / 100;
 
@@ -56,8 +56,31 @@
     await loadNews();
     await loadPrices();
     await loadOrders();
+    await loadTalep();
     render();
   }
+
+  // ---------- ÜRÜN TALEPLERİ (stokta olmayan ürünü isteyen üyeler)
+  async function loadTalep() {
+    const r = await sb.from('product_requests').select('*, uye:profiles(full_name,company,email,phone)').order('created_at', { ascending: false }).limit(200);
+    talepL = r.error ? [] : r.data; talepHata = r.error ? r.error.message : '';
+  }
+  function renderTalep() {
+    if (talepHata) { view.innerHTML = '<p class="form-note err">Talepler yüklenemedi: ' + esc(talepHata) + '</p>'; return; }
+    if (!talepL.length) { view.innerHTML = '<p class="sub">Henüz ürün talebi yok.</p>'; return; }
+    view.innerHTML = '<div class="tablewrap"><table class="table"><thead><tr><th>Tarih</th><th>Üye</th><th>İstenen ürün</th><th>Miktar</th><th>Teslim şehri</th><th>Not</th><th>Durum</th></tr></thead><tbody>' + talepL.map(r => {
+      const u = r.uye || {};
+      return '<tr><td>' + dateTR(r.created_at) + '</td><td>' + esc(u.company || u.full_name) + '<br><small>' + esc([u.full_name, u.phone, u.email].filter(Boolean).join(' · ')) + '</small></td><td>' + esc([r.material, r.brand, r.code].filter(Boolean).join(' ')) + '</td><td>' + esc(r.quantity) + ' ' + esc(r.unit) + '</td><td>' + esc(r.city) + '</td><td>' + esc(r.note) + '</td><td>' +
+        (r.status === 'new' ? '<button class="btn btn-sm" data-talep="closed" data-id="' + r.id + '" type="button">Tamamlandı</button>' : 'Kapandı<br><button class="btn btn-sm btn-dark" data-talep="new" data-id="' + r.id + '" type="button">Geri aç</button>') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  view.addEventListener('click', async e => {
+    const b = e.target.closest('[data-talep]'); if (!b) return;
+    b.disabled = true;
+    const r = await sb.from('product_requests').update({ status: b.dataset.talep }).eq('id', Number(b.dataset.id));
+    if (r.error) { say(r.error.message, 'err'); b.disabled = false; return; }
+    await loadTalep(); render();
+  });
 
   // ---------- SİPARİŞLER (proforma + imzalı belge + ödeme takibi)
   const OST = { proforma_pending: 'Proforma hazırlanıyor', proforma_sent: 'Proforma gönderildi', signed_uploaded: 'İmzalı belge geldi — ödeme bekleniyor', paid: 'Ödendi', cancelled: 'İptal', expired: 'Süresi doldu' };
@@ -88,7 +111,7 @@
 
   function renderTabs() {
     tabsEl.innerHTML = TABS.map(([k, n]) => {
-      const cnt = k === 'orders' ? ordersL.filter(o => ['proforma_pending', 'proforma_sent', 'signed_uploaded'].includes(o.status)).length : k === 'members' ? members.length : k === 'news' ? newsL.length : k === 'prices' ? priceL.length : k === 'marketing' ? prospects.filter(x => ['unreachable', 'bounced'].includes(x.status)).length : k === 'catalog' ? requests.filter(r => ['pending', 'needs_confirmation', 'confirmed_different'].includes(r.status)).length : listings.filter(x => x.status === k).length;
+      const cnt = k === 'requests' ? talepL.filter(r => r.status === 'new').length : k === 'orders' ? ordersL.filter(o => ['proforma_pending', 'proforma_sent', 'signed_uploaded'].includes(o.status)).length : k === 'members' ? members.length : k === 'news' ? newsL.length : k === 'prices' ? priceL.length : k === 'marketing' ? prospects.filter(x => ['unreachable', 'bounced'].includes(x.status)).length : k === 'catalog' ? requests.filter(r => ['pending', 'needs_confirmation', 'confirmed_different'].includes(r.status)).length : listings.filter(x => x.status === k).length;
       return '<button class="tab' + (k === tab ? ' active' : '') + '" data-tab="' + k + '" type="button">' + n + (k === 'agents' || k === 'stats' ? '' : ' (' + cnt + ')') + '</button>';
     }).join('');
   }
@@ -221,7 +244,7 @@
 
   function render() {
     renderTabs();
-    tab === 'agents' ? renderAgents() : tab === 'orders' ? renderOrders() : tab === 'stats' ? renderStats() : tab === 'prices' ? renderPrices() : tab === 'news' ? renderNews() : tab === 'members' ? renderMembers() : tab === 'catalog' ? renderCatalog() : tab === 'marketing' ? renderMarketing() : renderListings();
+    tab === 'agents' ? renderAgents() : tab === 'orders' ? renderOrders() : tab === 'requests' ? renderTalep() : tab === 'stats' ? renderStats() : tab === 'prices' ? renderPrices() : tab === 'news' ? renderNews() : tab === 'members' ? renderMembers() : tab === 'catalog' ? renderCatalog() : tab === 'marketing' ? renderMarketing() : renderListings();
   }
 
   function exportCSV() {
