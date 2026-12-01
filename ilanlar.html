@@ -87,7 +87,7 @@
 
   function render() {
     const term = q.value.trim().toLocaleLowerCase('tr'), c = cat.value;
-    const rows = data.filter(l => (!c || l.category === c) && (!citysel.value || l.city === citysel.value) && (!brandsel.value || l.brand === brandsel.value) && (!matsel.value || l.material === matsel.value) && (!usagesel.value || (l.attrs || {}).KULLANIM === usagesel.value) && (!stocksel.value || (l.availability || 'ready') === stocksel.value) && mfiOk(l) &&
+    const rows = data.filter(l => (!c || l.category === c) && (!citysel.value || l.city === citysel.value) && (!brandsel.value || l.brand === brandsel.value) && (!matsel.value || l.material === matsel.value) && (!usagesel.value || (l.attrs || {}).KULLANIM === usagesel.value) && (!stocksel.value || (!H.stock(l).soldout && (l.availability || 'ready') === stocksel.value)) && mfiOk(l) &&
       (!term || [l.title, l.description, l.city, l.category].join(' ').toLocaleLowerCase('tr').includes(term)));
     if (!rows.length) { list.innerHTML = '<p class="sub">Şu anda gösterilecek ilan yok.</p>'; return; }
     list.innerHTML = rows.map(l => {

@@ -64,7 +64,8 @@
     (l.city ? '<div><dt>Depo teslim</dt><dd>' + esc(l.city) + '</dd></div>' : '') + '</dl>' +
     (l.description ? '<h3>Açıklama</h3><p class="desc">' + esc(l.description) + '</p>' : '');
   // Palet bazlı fiyat tablosu + hesaplayıcı (minimum sipariş 1 palet) — fiyat gizliyken gösterilmez
-  if (!gizli) {
+  if (H.stock(l).soldout) box.insertAdjacentHTML('beforeend', '<p class="hint"><span class="chip chip-out">' + t('STOK BİTTİ') + '</span> ' + t('Bu ürün için şu anda sipariş verilemez.') + '</p>');
+  if (!gizli && !H.stock(l).soldout) {
   const pq = Number(l.pallet_qty || 1), fxr = H.fx && H.fx.usd_sell;
   const tiers = [{ min_pallets: 1, price: l.list_price, campaign: l.campaign_price }].concat(l.price_tiers_public || []);
   const maxPallets = Math.max(1, Math.floor(Number(l.quantity) / pq));
