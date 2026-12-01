@@ -142,6 +142,25 @@ label.radio input{margin-top:4px}
 .talep summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .talep form{margin-top:12px}.talep textarea{display:block;width:100%;margin:0 0 12px;resize:vertical}
 .listings{grid-template-columns:repeat(3,1fr)}
+/* İlan filtreleri */
+.fbar{margin:0 0 24px;display:grid;gap:14px}
+.gruplar{display:flex;flex-wrap:wrap;gap:8px}
+.grup{font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:8px 16px}
+.grup small{color:var(--muted);font-weight:600}
+.grup.on{background:var(--navy);border-color:var(--navy);color:#fff}.grup.on small{color:#fff}
+.fust{display:flex;gap:10px;flex-wrap:wrap}.fust input{flex:1;min-width:220px}
+#fac{display:none}
+.fpanel{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;background:var(--alt);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.fpanel label,.fpanel legend{display:grid;gap:4px;font-weight:600;font-size:.9rem;align-content:start}
+.fpanel [hidden]{display:none}
+.fpanel select,.fpanel input{width:100%;min-width:0}
+.fpanel fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.fpanel legend{margin-bottom:4px;padding:0}
+.fozet{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.fozet #adet{font-weight:700}
+.secili{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.secili button{font:inherit;font-size:.85rem;cursor:pointer}
+.temizle{background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline;padding:4px}
+.listings .bos{grid-column:1/-1}
 .listing h3{font-size:1.15rem;margin:8px 0 4px}
 .listing h3 a{text-decoration:none;color:var(--navy)}
 .listing .meta,.meta{color:var(--muted);font-size:.92rem;margin:0 0 6px}
@@ -344,6 +363,12 @@ fieldset.tiers legend{font-weight:600;font-size:.92rem;padding:0 6px}
   .filters input,.filters select{width:100%;min-width:0;flex:none}
   .filters input[type=search],.filters input[type=text]:first-child{grid-column:1/-1}
   .filters input[type=number]{flex:none;min-width:0}
+  /* ilan filtreleri: gruplar yana kayar, ayrıntılar düğmeyle açılır */
+  .gruplar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.grup{flex:none}
+  .fust input{flex:1 1 100%;min-width:0}.fust select{flex:1;min-width:0}
+  #fac{display:inline-block}
+  .fpanel{display:none;grid-template-columns:1fr 1fr;padding:12px}.fpanel.acik{display:grid}
+  .fpanel fieldset{grid-column:1/-1}
   /* fiyat ve bilgi alanları */
   .price.big strong{font-size:1.7rem}
   .facts{gap:16px 24px}
