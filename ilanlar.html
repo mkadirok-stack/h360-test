@@ -30,7 +30,7 @@
         </div>
         <datalist id="talepmat"></datalist>
         <textarea name="note" maxlength="1000" rows="3" placeholder="Not (MFI, kullanım alanı, termin...)" aria-label="Not"></textarea>
-        <button class="btn" type="submit">Talebi gönder</button>
+        <button class="btn" type="submit">Talebi Gönder</button>
         <p class="form-note" id="talepnote" role="status"></p>
       </form>
     </details>
@@ -50,14 +50,14 @@
       </div>
       <div id="fpanel" class="fpanel">
         <label>Marka<select data-f="marka"><option value="">Tüm markalar</option></select></label>
-        <label>Kullanım alanı<select data-f="kullanim"><option value="">Tüm kullanım alanları</option></select></label>
+        <label>Kullanım Alanı<select data-f="kullanim"><option value="">Tüm kullanım alanları</option></select></label>
         <label>Şehir<select data-f="sehir"><option value="">Tüm şehirler</option></select></label>
-        <label>Stok durumu<select data-f="stok"><option value="">Tüm stok durumları</option></select></label>
+        <label>Stok Durumu<select data-f="stok"><option value="">Tüm stok durumları</option></select></label>
         <label>Kategori<select data-f="kat"><option value="">Tüm kategoriler</option></select></label>
         <fieldset><legend>MFI</legend><input data-f="mfi1" type="number" step="any" min="0" placeholder="En az" aria-label="MFI en az"><input data-f="mfi2" type="number" step="any" min="0" placeholder="En çok" aria-label="MFI en çok"></fieldset>
         <fieldset><legend>Yoğunluk</legend><input data-f="yog1" type="number" step="any" min="0" placeholder="En az" aria-label="Yoğunluk en az"><input data-f="yog2" type="number" step="any" min="0" placeholder="En çok" aria-label="Yoğunluk en çok"></fieldset>
-        <label>En az miktar (ton)<input data-f="miktar" type="number" step="any" min="0"></label>
-        <label data-fiyat>En yüksek fiyat (USD/ton)<input data-f="fiyat" type="number" step="any" min="0"></label>
+        <label>En Az Miktar (Ton)<input data-f="miktar" type="number" step="any" min="0"></label>
+        <label data-fiyat>En Yüksek Fiyat (USD/Ton)<input data-f="fiyat" type="number" step="any" min="0"></label>
       </div>
       <div class="fozet"><span id="adet" role="status"></span><span id="secili" class="secili"></span></div>
     </div>
@@ -159,7 +159,7 @@
   }
 
   function priceHTML(l) {
-    const u = ' ' + t('/ {u} + %{v} KDV', { u: esc(t(l.unit || 'birim')), v: Number(l.vat_pct ?? 20) });
+    const u = ' ' + t('/ {u} + %{v} KDV', { u: esc(H.cap(t(l.unit || 'birim'))), v: Number(l.vat_pct ?? 20) });
     const fx = H.fx && H.fx.usd_sell;
     if (H.stock(l).soldout) return '';
     if (H.fiyatYok(l)) return '<div class="price"><span class="meta">🔒 ' + esc(H.fiyatNotu()) + '</span></div>';
@@ -183,7 +183,7 @@
         H.favBtn(l, favs.has(l.id)) + (l.category ? '<span class="badge">' + esc(l.category) + '</span>' : '') +
         '<h3><a href="ilan.html?id=' + l.id + '">' + esc(l.title) + '</a></h3>' +
         (l.material ? '<p class="meta">' + esc([l.material, l.brand, l.product_code].filter(Boolean).join(' · ')) + '</p>' : '') + chips(l) +
-        '<p class="meta">' + esc(l.quantity) + ' ' + esc(t(l.unit)) + (l.city ? ' · ' + t('Depo teslim') + ': ' + esc(l.city) : '') + '</p>' +
+        '<p class="meta">' + esc(l.quantity) + ' ' + esc(H.cap(t(l.unit))) + (l.city ? ' · ' + t('Depo Teslim') + ': ' + esc(l.city) : '') + '</p>' +
         priceHTML(l) +
         '<div class="lactions"><a class="btn btn-sm" href="ilan.html?id=' + l.id + '">Detay</a>' +
         '<a class="wa-btn" target="_blank" rel="noopener" href="' + waLink(msg) + '" aria-label="WhatsApp ile sor">' + '<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.4 1.7 6.3L3 29l7.4-2c1.8 1 3.8 1.5 5.6 1.5 7 0 12.6-5.6 12.6-12.5S23 3 16 3z"/></svg> WhatsApp</a></div>' +

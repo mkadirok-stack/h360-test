@@ -37,18 +37,18 @@
     <!-- Listede yok: BÜYÜK HARFLE talep -->
     <form id="req-form" class="form" hidden novalidate>
       <p class="hint"><b>Aradığınız ürün listede yok.</b> Aşağıdaki bilgileri BÜYÜK HARFLE yazın. Talebiniz incelenip kataloğa eklenir.</p>
-      <label id="r-sector" hidden>Sektör adı<input name="sector" autocomplete="off" class="caps"></label>
-      <label id="r-material" hidden>Ürün grubu adı<input name="material" autocomplete="off" class="caps" placeholder="HDPE"></label>
-      <label id="r-brand" hidden>Marka adı<input name="brand" autocomplete="off" class="caps" placeholder="PETKİM"></label>
-      <label id="r-code">Ürün kodu<input name="code" autocomplete="off" class="caps" placeholder="S464"></label>
-      <label>Notunuz (isteğe bağlı)<textarea name="note" rows="2"></textarea></label>
+      <label id="r-sector" hidden>Sektör Adı<input name="sector" autocomplete="off" class="caps"></label>
+      <label id="r-material" hidden>Ürün Grubu Adı<input name="material" autocomplete="off" class="caps" placeholder="HDPE"></label>
+      <label id="r-brand" hidden>Marka Adı<input name="brand" autocomplete="off" class="caps" placeholder="PETKİM"></label>
+      <label id="r-code">Ürün Kodu<input name="code" autocomplete="off" class="caps" placeholder="S464"></label>
+      <label>Notunuz (İsteğe Bağlı)<textarea name="note" rows="2"></textarea></label>
       <button class="btn" type="submit">Talebi Gönder</button>
       <p class="form-note" id="req-note" role="status"></p>
     </form>
 
     <!-- Katalogda var: ilan formu -->
     <form id="listing-form" class="form" hidden novalidate>
-      <label>İlan başlığı<input name="title" required></label>
+      <label>İlan Başlığı<input name="title" required></label>
       <div id="attr-box" class="row"></div>
       <div class="row">
         <label>Miktar<input name="quantity" type="number" min="0" step="any" required></label>
@@ -57,13 +57,13 @@
         </label>
       </div>
       <div class="row">
-        <label>Palet ağırlığı (kg)<select name="pallet_sel" id="pallet-sel"><option value="1375">1.375 kg</option><option value="1500">1.500 kg</option><option value="other">Diğer (kg yazın)</option></select></label>
-        <label id="pallet-other-wrap" hidden>Palet ağırlığı (kg)<input name="pallet_qty" id="pallet-qty" type="number" min="100" max="5000" step="any" value="1375"></label>
+        <label>Palet Ağırlığı (kg)<select name="pallet_sel" id="pallet-sel"><option value="1375">1.375 kg</option><option value="1500">1.500 kg</option><option value="other">Diğer (kg yazın)</option></select></label>
+        <label id="pallet-other-wrap" hidden>Palet Ağırlığı (kg)<input name="pallet_qty" id="pallet-qty" type="number" min="100" max="5000" step="any" value="1375"></label>
         <p class="hint" id="pallet-hint" style="align-self:end">Minimum sipariş 1 palettir.</p>
       </div>
       <div class="row">
-        <label>Stok durumu<select name="availability" id="avail-sel"><option value="ready">Hazır stok</option><option value="incoming">Bağlantılı (stoğa girecek)</option></select></label>
-        <label id="avail-date-wrap" hidden>Stoğa giriş tarihi<input name="expected_date" id="avail-date" type="date"></label>
+        <label>Stok Durumu<select name="availability" id="avail-sel"><option value="ready">Hazır stok</option><option value="incoming">Bağlantılı (stoğa girecek)</option></select></label>
+        <label id="avail-date-wrap" hidden>Stoğa Giriş Tarihi<input name="expected_date" id="avail-date" type="date"></label>
       </div>
       <div class="row">
         <label>KDV oranı
@@ -74,8 +74,8 @@
         <p class="hint" style="align-self:end">Ürününüze uygulanan KDV oranını seçin. Fiyat KDV hariç girilir.</p>
       </div>
       <div class="row">
-        <label>Birim fiyatınız (USD / birim, KDV hariç)<input name="seller_price" type="number" min="0" step="any" required></label>
-        <label>Bulunduğu şehir (depo teslim)<select name="city" id="city-sel" required><option value="">Seçiniz</option></select></label>
+        <label>Birim Fiyatınız (USD / Birim, KDV Hariç)<input name="seller_price" type="number" min="0" step="any" required></label>
+        <label>Bulunduğu Şehir (Depo Teslim)<select name="city" id="city-sel" required><option value="">Seçiniz</option></select></label>
       </div>
       <fieldset class="tiers">
         <legend>Palet bazlı fiyat kademeleri <small>İsteğe bağlı</small></legend>
@@ -126,11 +126,11 @@
     const list = docs.data || [];
     $('picker').hidden = true; $('req-form').hidden = true; $('listing-form').hidden = true;
     const kapi = $('sozlesme-kapi'); kapi.hidden = false;
-    kapi.innerHTML = '<div class="gate"><h3>Satıcı sözleşmelerini onaylayın</h3>' +
+    kapi.innerHTML = '<div class="gate"><h3>Satıcı Sözleşmelerini Onaylayın</h3>' +
       '<p>İlan verebilmek için aşağıdaki metinleri okuyup onaylamanız gerekir. Onayınız tarih, sürüm ve bağlantı bilgisiyle kaydedilir.</p>' +
       list.map(d => '<label class="check"><input type="checkbox" class="sz" required> <span><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a> (sürüm ' + esc(d.version) + ') metnini okudum ve kabul ediyorum.</span></label>').join('') +
       '<p class="hint">İlan değişiklik saatleri: hafta içi 08:00–17:00 arası yayındaki ilanı kendiniz kaldıramaz veya revize edemezsiniz; bu saatlerde bizimle iletişime geçersiniz.</p>' +
-      '<button class="btn" id="sz-btn" type="button" disabled>Onayla ve devam et</button> <p class="form-note" id="sz-note" role="status"></p></div>';
+      '<button class="btn" id="sz-btn" type="button" disabled>Onayla ve Devam Et</button> <p class="form-note" id="sz-note" role="status"></p></div>';
     const boxes = () => [...kapi.querySelectorAll('.sz')];
     kapi.addEventListener('change', () => { $('sz-btn').disabled = !boxes().length || !boxes().every(b => b.checked); });
     $('sz-btn').addEventListener('click', async () => {
@@ -374,8 +374,8 @@
       data.map(l => {
         const s = STATUS[l.status] || [l.status, ''];
         const act = l.status === 'published'
-          ? '<button class="btn btn-sm" data-act="revise" data-id="' + l.id + '" type="button"' + (pencere === true ? '' : ' disabled') + '>Fiyat revize</button> ' +
-            '<button class="btn btn-sm btn-dark" data-act="cancel" data-id="' + l.id + '" type="button"' + (pencere === true ? '' : ' disabled') + '>İlanı kaldır</button>' +
+          ? '<button class="btn btn-sm" data-act="revise" data-id="' + l.id + '" type="button"' + (pencere === true ? '' : ' disabled') + '>Fiyat Revize</button> ' +
+            '<button class="btn btn-sm btn-dark" data-act="cancel" data-id="' + l.id + '" type="button"' + (pencere === true ? '' : ' disabled') + '>İlanı Kaldır</button>' +
             '<div class="penc-note hint"' + (pencere === true ? ' hidden' : '') + '>Hafta içi 08:00–17:00 arası değişiklik için <a target="_blank" rel="noopener" href="' + H.waLink('Merhaba, #' + l.id + ' numaralı ilanımla ilgili değişiklik yapmak istiyorum.') + '">bizimle iletişime geçin</a>.</div>'
           : '';
         return '<tr><td>' + dateTR(l.created_at) + '</td><td>' + esc(l.title) + '</td><td>' + esc(l.quantity) + ' ' + esc(t(l.unit)) +
@@ -388,10 +388,10 @@
     const b = e.target.closest('[data-act],[data-go]'); if (!b || b.disabled) return;
     const id = Number(b.dataset.id), l = mineRows.find(x => x.id === id), ab = $('ab-' + id);
     if (b.dataset.act === 'cancel') {
-      ab.innerHTML = '<p class="hint">Bu ilan yayından kaldırılacak. Emin misiniz?</p><button class="btn btn-sm btn-dark" data-go="cancel" data-id="' + id + '" type="button">Evet, kaldır</button>';
+      ab.innerHTML = '<p class="hint">Bu ilan yayından kaldırılacak. Emin misiniz?</p><button class="btn btn-sm btn-dark" data-go="cancel" data-id="' + id + '" type="button">Evet, Kaldır</button>';
     } else if (b.dataset.act === 'revise') {
       const tr = ((l && l.price_tiers) || []).concat([{}, {}, {}]).slice(0, 3);
-      ab.innerHTML = '<div class="form"><label>Yeni birim fiyat (USD, KDV hariç)<input data-rp type="number" min="0" step="any" value="' + esc(l ? l.seller_price : '') + '"></label>' +
+      ab.innerHTML = '<div class="form"><label>Yeni Birim Fiyat (USD, KDV Hariç)<input data-rp type="number" min="0" step="any" value="' + esc(l ? l.seller_price : '') + '"></label>' +
         '<p class="hint">Palet kademeleri (isteğe bağlı)</p>' + tr.map(x => '<div class="tier-row"><span>Palet ve üzeri</span><input type="number" min="2" step="1" data-rt="min" value="' + esc(x.min_pallets || '') + '"><input type="number" min="0" step="any" data-rt="price" value="' + esc(x.price || '') + '"></div>').join('') +
         '<button class="btn btn-sm" data-go="revise" data-id="' + id + '" type="button">Kaydet</button></div>';
     } else if (b.dataset.go) {

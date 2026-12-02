@@ -36,13 +36,13 @@
   const defMap = {}; (defs || []).forEach(d => { defMap[d.key] = d; });
   const fact = (k, v) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
   const productFacts =
-    (l.sector ? fact(t('Sektör'), l.sector) : '') + (l.material ? fact(t('Ürün grubu'), l.material) : '') +
-    (l.brand ? fact(t('Marka'), l.brand) : '') + (l.product_code ? fact(t('Ürün kodu'), l.product_code) : '') +
+    (l.sector ? fact(t('Sektör'), l.sector) : '') + (l.material ? fact(t('Ürün Grubu'), l.material) : '') +
+    (l.brand ? fact(t('Marka'), l.brand) : '') + (l.product_code ? fact(t('Ürün Kodu'), l.product_code) : '') +
     Object.keys(l.attrs || {}).filter(k => defMap[k] && l.attrs[k] !== '' && l.attrs[k] !== null)
       .map(k => fact(t(defMap[k].label), l.attrs[k] + (defMap[k].unit ? ' ' + defMap[k].unit : ''))).join('');
 
   document.title = l.title + ' | Hammadde360';
-  const u = ' ' + t('/ {u} + %{v} KDV', { u: esc(t(l.unit || 'birim')), v: Number(l.vat_pct ?? 20) });
+  const u = ' ' + t('/ {u} + %{v} KDV', { u: esc(H.cap(t(l.unit || 'birim'))), v: Number(l.vat_pct ?? 20) });
   const price = l.campaign_price
     ? '<s>' + money(l.list_price) + '</s> <strong class="camp">' + money(l.campaign_price) + '</strong>'
     : '<strong>' + money(l.list_price) + '</strong>';
@@ -65,28 +65,31 @@
       : '<div class="pricebox"><div class="price big">' + price + '<small>' + u + '</small>' +
         '</div>' +
         '<a class="btn wa-cta" target="_blank" rel="noopener" href="' + waLink(msg) + '">WhatsApp ile sor / teklif ver</a><p class="hint">' + t('Talebinizde en kısa sürede dönüş sağlanacaktır.') + '</p></div>') +
-    '<p class="hint">' + t('Fiyatlar USD cinsindendir ve KDV hariçtir; bu ilan için KDV oranı %{v} olup fiyata ayrıca eklenir. Faturalandırma, fatura tarihindeki TCMB döviz satış kuru esas alınarak TL olarak yapılır.', { v: Number(l.vat_pct ?? 20) }) + '</p>' + '<dl class="facts"><div><dt>Miktar</dt><dd>' + esc(l.quantity) + ' ' + esc(t(l.unit)) + '</dd></div>' + '<div><dt>' + t('Stok durumu') + '</dt><dd><span class="chip ' + H.stock(l).cls + '">' + esc(H.stock(l).label) + '</span>' + (l.stock_updated_at ? '<br><small>' + t('Stok güncelleme: {d}', { d: dateTR(l.stock_updated_at) }) + '</small>' : '') + '</dd></div>' + '<div><dt>' + t('Min. sipariş') + '</dt><dd>1 ' + t('palet') + ' (' + Number(l.pallet_kg || 1000).toLocaleString('tr-TR') + ' kg)</dd></div>' + productFacts +
-    (l.city ? '<div><dt>Depo teslim</dt><dd>' + esc(l.city) + '</dd></div>' : '') + '</dl>' +
+    '<p class="hint">' + t('Fiyatlar USD cinsindendir ve KDV hariçtir; bu ilan için KDV oranı %{v} olup fiyata ayrıca eklenir. Faturalandırma, fatura tarihindeki TCMB döviz satış kuru esas alınarak TL olarak yapılır.', { v: Number(l.vat_pct ?? 20) }) + '</p>' + '<dl class="facts"><div><dt>Miktar</dt><dd>' + esc(l.quantity) + ' ' + esc(t(l.unit)) + '</dd></div>' + '<div><dt>' + t('Stok Durumu') + '</dt><dd><span class="chip ' + H.stock(l).cls + '">' + esc(H.stock(l).label) + '</span>' + (l.stock_updated_at ? '<br><small>' + t('Stok güncelleme: {d}', { d: dateTR(l.stock_updated_at) }) + '</small>' : '') + '</dd></div>' + '<div><dt>' + t('Min. sipariş') + '</dt><dd>1 ' + t('palet') + ' (' + Number(l.pallet_kg || 1000).toLocaleString('tr-TR') + ' kg)</dd></div>' + productFacts +
+    (l.city ? '<div><dt>Depo Teslim</dt><dd>' + esc(l.city) + '</dd></div>' : '') + '</dl>' +
     (l.description ? '<h3>Açıklama</h3><p class="desc">' + esc(l.description) + '</p>' : '');
   // Palet bazlı fiyat tablosu + hesaplayıcı (minimum sipariş 1 palet) — fiyat gizliyken gösterilmez
   if (!gizli && !H.stock(l).soldout) {
   const pq = Number(l.pallet_qty || 1), fxr = H.fx && H.fx.usd_sell;
+  // başlık/etiket yazımı: her sözcüğün ilk harfi büyük (Palet, Birim Fiyat, Ton); 've' ve birim kısaltmaları (kg) küçük kalır
+  const KUCUK = new Set(['ve', 'and', 'et', 'и', 'kg']);
+  const bas = x => String(x).replace(/(^|[\s(–])(\p{L})(\p{L}*)/gu, (m, a, b, c) => KUCUK.has((b + c).toLocaleLowerCase('tr')) ? m : a + b.toLocaleUpperCase('tr') + c);
   const tiers = [{ min_pallets: 1, price: l.list_price, campaign: l.campaign_price }].concat(l.price_tiers_public || []);
   const maxPallets = Math.max(1, Math.floor(Number(l.quantity) / pq));
   const tierOf = n => tiers.filter(x => x.min_pallets <= n).pop();
   const eff = x => (x.campaign || x.price);
   const rowsHtml = tiers.map((x, i) => {
-    const nxt = tiers[i + 1], lab = i === 0 && !nxt ? '1 ' + t('palet') : (nxt ? x.min_pallets + '–' + (nxt.min_pallets - 1) + ' ' + t('palet') : t('{n} palet ve üzeri', { n: x.min_pallets }));
+    const nxt = tiers[i + 1], lab = bas(i === 0 && !nxt ? '1 ' + t('palet') : (nxt ? x.min_pallets + '–' + (nxt.min_pallets - 1) + ' ' + t('palet') : t('{n} palet ve üzeri', { n: x.min_pallets })));
     const pr = x.campaign ? '<s>' + money(x.price) + '</s> <strong class="camp">' + money(x.campaign) + '</strong>' : '<strong>' + money(x.price) + '</strong>';
-    return '<tr><td>' + lab + '</td><td>' + esc(x.min_pallets * pq) + '+ ' + esc(t(l.unit)) + '</td><td>' + pr + '</td></tr>';
+    return '<tr><td>' + lab + '</td><td>' + esc(x.min_pallets * pq) + '+ ' + esc(bas(t(l.unit))) + '</td><td>' + pr + '</td></tr>';
   }).join('');
-  box.insertAdjacentHTML('beforeend', '<h3>' + t('Palet bazlı fiyat') + '</h3><p class="hint">' + t('Minimum sipariş: 1 palet ({q} {u})', { q: Number(l.pallet_kg || 1000).toLocaleString('tr-TR'), u: 'kg' }) + '</p>' +
-    '<div class="tablewrap"><table class="table ptable"><thead><tr><th>' + t('Palet') + '</th><th>' + t('Miktar') + '</th><th>' + t('Birim fiyat (USD, + KDV)') + '</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
-    '<div class="calc"><label>' + t('Palet sayısı') + '<input id="calc-n" type="number" min="1" max="' + maxPallets + '" step="1" value="1"></label><div id="calc-out"></div></div>');
+  box.insertAdjacentHTML('beforeend', '<h3>' + bas(t('Palet bazlı fiyat')) + '</h3><p class="hint">' + bas(t('Minimum sipariş: 1 palet ({q} {u})', { q: Number(l.pallet_kg || 1000).toLocaleString('tr-TR'), u: 'kg' })) + '</p>' +
+    '<div class="tablewrap"><table class="table ptable"><thead><tr><th>' + bas(t('Palet')) + '</th><th>' + bas(t('Miktar')) + '</th><th>' + bas(t('Birim fiyat (USD, + KDV)')) + '</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+    '<div class="calc"><label>' + bas(t('Palet sayısı')) + '<input id="calc-n" type="number" min="1" max="' + maxPallets + '" step="1" value="1"></label><div id="calc-out"></div></div>');
   const calc = () => {
     let n = Math.floor(Number($('calc-n').value) || 1); n = Math.min(Math.max(n, 1), maxPallets);
     const x = tierOf(n), qty = n * pq, unit = eff(x), total = unit * qty;
-    $('calc-out').innerHTML = '<b>' + n + ' ' + t('palet') + ' = ' + qty + ' ' + esc(t(l.unit)) + '</b> · ' + t('Birim fiyat') + ': ' + money(unit) + ' · ' + t('Toplam') + ': <b>' + money(total) + '</b> + ' + t('KDV');
+    $('calc-out').innerHTML = '<b>' + n + ' ' + bas(t('palet')) + ' = ' + qty + ' ' + esc(bas(t(l.unit))) + '</b> · ' + bas(t('Birim fiyat')) + ': ' + money(unit) + ' · ' + t('Toplam') + ': <b>' + money(total) + '</b> + ' + t('KDV');
     const wa = box.querySelector('.wa-cta');
     if (wa) wa.href = waLink(t('Merhaba, #{id} numaralı "{title}" ilanı için {n} palet ({q} {u}) hakkında bilgi almak istiyorum.', { id: l.id, title: l.title, n: n, q: qty, u: t(l.unit) }));
   };
@@ -94,14 +97,14 @@
   box.insertAdjacentHTML('beforeend', '<p class="hint">' + t('Fiyatlar depo teslimdir (ürünün bulunduğu şehirde). Nakliye dahil fiyat için bizimle iletişime geçebilirsiniz.') + ' <a target="_blank" rel="noopener" href="' + waLink(t('Merhaba, #{id} numaralı "{title}" ilanı için adresime teslim (nakliye dahil) fiyat almak istiyorum.', { id: l.id, title: l.title })) + '">' + t('Adrese teslim fiyatı iste') + '</a></p>');
   // ---- Sipariş ver: proforma otomatik hazırlanıp e-postayla gönderilir; imzalı belge yüklenince sipariş kesinleşir
   if (['buyer', 'seller', 'both', 'admin'].includes(me.role)) {
-    box.insertAdjacentHTML('beforeend', '<div class="card" id="order-box"><h3>Sipariş ver</h3>' +
+    box.insertAdjacentHTML('beforeend', '<div class="card" id="order-box"><h3>Sipariş Ver</h3>' +
       '<p class="hint">Yukarıdaki palet sayısıyla sipariş verirseniz proformanız hemen hazırlanıp e-posta adresinize gönderilir. Kaşeli ve imzalı proformayı yüklediğinizde sipariş kesinleşir ve ödeme bilgileri açılır. Stok, sipariş onayında teyide tabidir.</p>' +
       '<form id="order-form" class="form" novalidate>' +
       '<label>Unvan<input name="company" required value="' + esc(me.company || '') + '"></label>' +
-      '<label>Vergi dairesi / vergi no<input name="tax" required></label>' +
-      '<label>Fatura adresi<textarea name="address" rows="2" required></textarea></label>' +
-      '<label>Yetkili / telefon<input name="contact" value="' + esc([me.full_name, me.phone].filter(Boolean).join(' / ')) + '"></label>' +
-      '<button class="btn" type="submit">Sipariş ver, proformayı gönder</button><p class="form-note" id="order-note" role="status"></p></form></div>');
+      '<label>Vergi Dairesi / Vergi No<input name="tax" required></label>' +
+      '<label>Fatura Adresi<textarea name="address" rows="2" required></textarea></label>' +
+      '<label>Yetkili / Telefon<input name="contact" value="' + esc([me.full_name, me.phone].filter(Boolean).join(' / ')) + '"></label>' +
+      '<button class="btn" type="submit">Sipariş Ver, Proformayı Gönder</button><p class="form-note" id="order-note" role="status"></p></form></div>');
     $('order-form').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target.elements, note = $('order-note'), btn = e.target.querySelector('button');
