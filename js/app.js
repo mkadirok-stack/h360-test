@@ -52,7 +52,6 @@
     const host = document.getElementById('site-top');
     if (!host) return;
     host.innerHTML =
-      '<div class="test-banner" role="note">⚠ Test yayınıdır. Site yapım aşamasındadır, bilgiler kesinleşmemiştir.</div>' +
       '<header class="header"><div class="container nav">' +
       '<a href="index.html" class="logo" aria-label="Hammadde360 ana sayfa"><img src="img/logo.svg" alt="" width="52" height="52"><span class="logo-text">hammadde<span>360</span></span></a>' +
       '<button class="menu-btn" aria-label="Menüyü aç" aria-expanded="false">☰</button>' +
