@@ -14,6 +14,7 @@
     kesif_ajani: ['Keşif Ajanı', 'Yeni aday firma bulur'],
     haber_ajani: ['Haber Ajanı', 'Sektör haberlerini toplar'],
     tds_ajani: ['TDS Ajanı', 'Teknik veri sayfalarını bulur'],
+    teknik_kontrol_ajani: ['Teknik Kontrol', 'İlandaki MFI, yoğunluk, kullanım ve kodu üretici TDS belgesine göre düzeltir'],
     pencere_bekcisi: ['Pencere Bekçisi', 'İlan iptal/revize saatlerini ve fiyat gizlemeyi doğrular'],
     ilan_takipcisi: ['İlan Takipçisi', 'Satıcıların ilan kaldırma ve fiyat revizelerini izler'],
     siparis_takipcisi: ['Sipariş Takipçisi', 'Proforma üretir, imzalı belge ve ödemeyi takip eder'],
@@ -68,7 +69,7 @@
   const dot = c => '<span class="dot ' + c + '"></span>';
   const head = (title, sub, back) => '<div class="top">' + (back ? '<button class="ibtn" id="bk" aria-label="Geri">←</button>' : '<span style="width:6px"></span>') +
     '<h1>' + esc(title) + '<small>' + esc(sub || '') + '</small></h1></div>';
-  const KISA = { kur_ajani: 'KR', katalog_ajani: 'KT', pazarlama_seller: 'SP', pazarlama_buyer: 'AP', satis_ajani: 'SA', kesif_ajani: 'KŞ', haber_ajani: 'HB', tds_ajani: 'TD', raporcu_ajani: 'RP', pencere_bekcisi: 'PB', ilan_takipcisi: 'İT', siparis_takipcisi: 'ST', denetci_ajani: 'DN', arge_ekibi: 'AG', excel_ajani: 'EX' };
+  const KISA = { kur_ajani: 'KR', katalog_ajani: 'KT', pazarlama_seller: 'SP', pazarlama_buyer: 'AP', satis_ajani: 'SA', kesif_ajani: 'KŞ', haber_ajani: 'HB', tds_ajani: 'TD', raporcu_ajani: 'RP', pencere_bekcisi: 'PB', ilan_takipcisi: 'İT', siparis_takipcisi: 'ST', denetci_ajani: 'DN', arge_ekibi: 'AG', excel_ajani: 'EX', teknik_kontrol_ajani: 'TK' };
   const initials = k => esc(KISA[k] || AJANLAR[k][0].slice(0, 2).toUpperCase());
 
   // ---------------- Ofis ana sayfa
