@@ -18,6 +18,7 @@
     pazarlama_seller: [1.0, 10.6, 2], pazarlama_buyer: [4.8, 10.6, 2], satis_ajani: [1.0, 14.4, 2], kesif_ajani: [4.8, 14.4, 2],
     katalog_ajani: [9.4, 10.6, 2], pencere_bekcisi: [13.4, 10.6, 2], ilan_takipcisi: [9.4, 14.4, 2], siparis_takipcisi: [13.4, 14.4, 2],
     kur_ajani: [18.0, 10.6, 2], haber_ajani: [21.8, 10.6, 2], tds_ajani: [18.0, 14.4, 2], raporcu_ajani: [21.8, 14.4, 2],
+    teknik_kontrol_ajani: [19.9, 16.4, 2],                             // Piyasa, İçerik ve Rapor odası, arka masa (TDS Ajanı'nın yanı)
     excel_ajani: [11.4, 16.4, 2]                                       // İlan ve Sipariş Operasyonu odası, arka masa
   };
   const SIRA = Object.keys(YER);
