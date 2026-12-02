@@ -6,6 +6,8 @@
   const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
 
   const cap = s => { s = String(s ?? ''); return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); };
+  // veritabanındaki TAMAMI BÜYÜK özellik etiketleri (KULLANIM ALANI) çevirisi yoksa Başlık Biçimi'ne çevrilir; MFI gibi kısaltmalara dokunulmaz
+  const etiket = lb => { const x = tt(lb); return (x === lb && lb.length > 3 && lb === lb.toLocaleUpperCase('tr')) ? lb.toLocaleLowerCase('tr').replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('tr')) : x; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Fiyatlar USD. TL karşılığı TCMB döviz satış kuruyla hesaplanır.
   const money = n => (n === null || n === undefined || n === '') ? '' :
@@ -161,7 +163,7 @@
   const stock = l => soldOut(l) ? { soldout: true, incoming: false, cls: 'chip-out', label: tt('STOK BİTTİ') }
     : (l && l.availability === 'incoming' && l.expected_date)
     ?{ incoming: true, cls: 'chip-warn', label: tt('Bağlantılı: {d} tarihinde stoğa girer', { d: new Date(l.expected_date + 'T00:00:00').toLocaleDateString(L) }) }
-    : { incoming: false, cls: 'chip-ok', label: tt('Hazır stok') };
+    : { incoming: false, cls: 'chip-ok', label: tt('Hazır Stok') };
   // Favoriler (yalnızca giriş yapmış üyeler; RLS ile herkes kendi satırlarını görür)
   // Fiyat gizli dönemde (hafta sonu + her gün 17:00-08:00) sunucu fiyat alanlarını boş döndürür.
   const fiyatYok = l => !l || l.list_price === null || l.list_price === undefined;
@@ -185,5 +187,5 @@
     if (error) return null; favs.add(l.id); return true;
   }
   const favBtn = (l, on) => '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + l.id + '" aria-pressed="' + !!on + '" title="' + tt(on ? 'Favorilerden çıkar' : 'Favorilere ekle') + '">' + (on ? '★' : '☆') + '</button>';
-  window.H = { sb, cfg, esc, cap, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
+  window.H = { sb, cfg, esc, cap, etiket, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
 })();
