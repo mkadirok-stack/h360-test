@@ -115,6 +115,7 @@
       '<label>Ürün ara<input id="ps" type="search" placeholder="Malzeme, marka veya kod yazın" autocomplete="off"></label>' +
       '<label>Ürün<select id="pid" size="5" required></select></label>' +
       '<div class="two"><label>Miktar<input id="qt" type="number" inputmode="decimal" step="any" min="0" required></label><label>Birim<select id="un"><option>ton</option><option>kg</option></select></label></div>' +
+      '<div class="two"><label>Ambalaj türü<select id="pk"><option value="palet">Palet</option><option value="bigbag">Big Bag</option></select></label><label>Ambalaj ağırlığı (kg)<input id="pw" type="number" inputmode="decimal" step="any" min="100" max="5000" placeholder="Örn. 1500" required></label></div>' +
       '<label><span id="spl">Maliyet fiyatı (USD / ton, KDV hariç)</span><input id="sp" type="number" inputmode="decimal" step="any" min="0" required></label><p class="hint" id="sph">Fiyat seçtiğiniz birim içindir. Örn. 1.300 USD/ton = 1,30 USD/kg.</p>' +
       '<label>Depo şehri<input id="ct" placeholder="Örn. İstanbul"></label>' +
       '<div class="two"><label>Stok durumu<select id="av"><option value="ready">Hazır stok</option><option value="incoming">Bağlantılı</option></select></label><label id="dw" hidden>Stoğa giriş tarihi<input id="ex" type="date"></label></div>' +
@@ -132,8 +133,11 @@
       const spv = Number(document.getElementById('sp').value), unv = un.value;
       if (unv === 'ton' && spv < 100 && !confirm('Maliyet ton başına ' + spv + ' USD girildi. Bu çok düşük görünüyor. Fiyatı kg başına mı yazdınız? (1,30 USD/kg = 1.300 USD/ton)\n\nYine de bu fiyatla kaydedilsin mi?')) return;
       if (unv === 'kg' && spv > 20 && !confirm('Maliyet kg başına ' + spv + ' USD girildi. Bu çok yüksek görünüyor. Fiyatı ton başına mı yazdınız?\n\nYine de bu fiyatla kaydedilsin mi?')) return;
+      const pwv = Number(document.getElementById('pw').value);
+      if (!(pwv >= 100 && pwv <= 5000)) { er.textContent = 'Ambalaj ağırlığı 100 ile 5000 kg arasında olmalı.'; return; }
       b.disabled = true; b.textContent = 'Kaydediliyor...';
       const { error } = await sb.rpc('staff_add_listing', {
+        p_pallet_kg: pwv, p_pack_type: document.getElementById('pk').value,
         p_product_id: Number(sel.value), p_quantity: Number(document.getElementById('qt').value), p_unit: document.getElementById('un').value,
         p_city: document.getElementById('ct').value, p_seller_price: Number(document.getElementById('sp').value),
         p_availability: av.value, p_expected_date: av.value === 'incoming' ? (document.getElementById('ex').value || null) : null
@@ -198,8 +202,8 @@
           '<div class="nums"><div>Maliyet<b>' + usd(cost(l)) + '</b></div><div class="p">Satış<b>' + usd(price(l)) + '</b></div><div class="g">Kâr<b>' + usd(profit(l)) + ' · %' + num(m) + '</b></div></div>' +
           '<div class="det"><p><b>Liste fiyatı:</b> ' + usd(l.list_price) + (l.campaign_price != null ? ' · <b>Kampanya:</b> ' + usd(l.campaign_price) : '') + ' · Marj ayarı: %' + num(Number(l.margin_pct)) + '</p>' +
           (fx ? '<p><b>TL karşılığı (satış):</b> ' + new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(price(l) * fx.usd_sell) + ' / ' + esc(l.unit || '') + '</p>' : '') +
-          '<p><b>Palet:</b> ' + esc(l.pallet_qty || '-') + ' ' + esc(l.unit || '') + '</p>' +
-          ((l.price_tiers || []).length ? '<p><b>Kademeler (maliyet):</b> ' + l.price_tiers.map(t => t.min_pallets + '+ palet: ' + usd(t.price)).join(' · ') + '</p>' : '') +
+          '<p><b>' + (l.pack_type === 'bigbag' ? 'Big Bag' : 'Palet') + ':</b> ' + esc(l.pallet_qty || '-') + ' ' + esc(l.unit || '') + '</p>' +
+          ((l.price_tiers || []).length ? '<p><b>Kademeler (maliyet):</b> ' + l.price_tiers.map(t => t.min_pallets + '+ ' + (l.pack_type === 'bigbag' ? 'big bag' : 'palet') + ': ' + usd(t.price)).join(' · ') + '</p>' : '') +
           '<p><b>Stok güncelleme:</b> ' + dt(l.stock_updated_at) + ' · <b>Eklenme:</b> ' + dt(l.created_at) + '</p>' +
           '<form class="frm sf" data-id="' + l.id + '"><div class="two"><label>Miktar (' + esc(l.unit || '') + ')<input name="qt" type="number" inputmode="decimal" step="any" min="0" value="' + esc(l.quantity) + '" required></label>' +
           '<label>Maliyet (USD / ' + esc(l.unit || '') + ')<input name="sp" type="number" inputmode="decimal" step="any" min="0" value="' + esc(l.seller_price) + '"></label></div>' +
