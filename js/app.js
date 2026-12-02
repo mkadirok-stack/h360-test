@@ -8,6 +8,9 @@
   const cap = s => { s = String(s ?? ''); return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); };
   // veritabanındaki TAMAMI BÜYÜK özellik etiketleri (KULLANIM ALANI) çevirisi yoksa Başlık Biçimi'ne çevrilir; MFI gibi kısaltmalara dokunulmaz
   const etiket = lb => { const x = tt(lb); return (x === lb && lb.length > 3 && lb === lb.toLocaleUpperCase('tr')) ? lb.toLocaleLowerCase('tr').replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('tr')) : x; };
+  // Ambalaj türü: ilan/sipariş 'bigbag' ise metindeki palet sözcüğü (her dilde) Big Bag olur; palet ise metne dokunulmaz
+  const AMB_RE = /pallets?|palettes?|palet(?:ler)?|паллет[а-яё]*|المنصات|المنصة|منصات|منصة/giu;
+  const ambSwap = (s, l) => (l && l.pack_type === 'bigbag') ? String(s).replace(AMB_RE, m => { const bb = tt('Big Bag'); return m[0] === m[0].toLocaleLowerCase() ? bb.toLocaleLowerCase('tr') : bb; }) : s;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Fiyatlar USD. TL karşılığı TCMB döviz satış kuruyla hesaplanır.
   const money = n => (n === null || n === undefined || n === '') ? '' :
@@ -184,5 +187,5 @@
     if (error) return null; favs.add(l.id); return true;
   }
   const favBtn = (l, on) => '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + l.id + '" aria-pressed="' + !!on + '" title="' + tt(on ? 'Favorilerden çıkar' : 'Favorilere ekle') + '">' + (on ? '★' : '☆') + '</button>';
-  window.H = { sb, cfg, esc, cap, etiket, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
+  window.H = { sb, cfg, esc, cap, etiket, ambSwap, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
 })();

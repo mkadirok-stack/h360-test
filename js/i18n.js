@@ -346,6 +346,9 @@
     'TDS indir (PDF)': ['Download TDS (PDF)', 'Télécharger la TDS (PDF)', 'تنزيل TDS (PDF)'],
     'TDS (üretici)': ['TDS (manufacturer)', 'TDS (fabricant)', 'TDS (الشركة المصنّعة)'],
     'Teknik veri sayfası (TDS)': ['Technical data sheet (TDS)', 'Fiche technique (TDS)', 'ورقة البيانات الفنية (TDS)'],
+    'Big Bag': ['Big bag', 'Big bag', 'بيغ باغ'],
+    'Ambalaj Türü': ['Packaging Type', 'Type d\'emballage', 'نوع التعبئة'],
+    'Big Bag Ağırlığı (kg)': ['Big bag weight (kg)', 'Poids du big bag (kg)', 'وزن البيغ باغ (كغ)'],
     // ---- Palet
     'Palet başına miktar': ['Quantity per pallet', 'Quantité par palette', 'الكمية لكل منصة نقالة'],
     'Minimum sipariş 1 palettir.': ['Minimum order is 1 pallet.', 'La commande minimale est de 1 palette.', 'الحد الأدنى للطلب منصة واحدة.'],
