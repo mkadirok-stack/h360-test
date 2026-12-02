@@ -97,7 +97,7 @@
       const act = ['signed_uploaded', 'proforma_sent'].includes(o.status) ? '<button class="btn btn-sm" data-ord="paid" data-id="' + o.id + '" type="button">Ödendi</button> ' : '';
       const iptal = ['proforma_pending', 'proforma_sent', 'signed_uploaded'].includes(o.status) ? '<button class="btn btn-sm btn-dark" data-ord="cancelled" data-id="' + o.id + '" type="button">İptal</button>' : '';
       const b = o.buyer || {};
-      return '<tr><td>' + dateTR(o.created_at) + '</td><td><b>' + esc(o.proforma_no) + '</b><br><small>' + esc(OST[o.status] || o.status) + '</small></td><td>' + esc(o.buyer_company || b.company) + '<br><small>' + esc(o.buyer_tax) + ' · ' + esc(b.email || '') + ' · ' + esc(b.phone || '') + '</small></td><td>' + esc(o.title) + '<br><small>' + o.pallets + ' palet · ' + esc(o.quantity) + ' ' + esc(o.unit) + '</small></td><td>' + money(o.total) + '</td><td>' + belge + '</td><td>' + act + iptal + '</td></tr>';
+      return '<tr><td>' + dateTR(o.created_at) + '</td><td><b>' + esc(o.proforma_no) + '</b><br><small>' + esc(OST[o.status] || o.status) + '</small></td><td>' + esc(o.buyer_company || b.company) + '<br><small>' + esc(o.buyer_tax) + ' · ' + esc(b.email || '') + ' · ' + esc(b.phone || '') + '</small></td><td>' + esc(o.title) + '<br><small>' + o.pallets + ' ' + H.ambSwap('palet', o) + ' · ' + esc(o.quantity) + ' ' + esc(o.unit) + '</small></td><td>' + money(o.total) + '</td><td>' + belge + '</td><td>' + act + iptal + '</td></tr>';
     }));
     view.innerHTML = '<div class="tablewrap"><table class="table"><thead><tr><th>Tarih</th><th>Proforma</th><th>Alıcı</th><th>Ürün</th><th>Toplam (KDV dahil)</th><th>Belge</th><th>İşlem</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
   }
@@ -133,7 +133,7 @@
       '<header><h3>#' + l.id + ' ' + esc(l.title) + '</h3><span class="meta">' + dateTR(l.created_at) + '</span></header>' +
       '<p class="meta"><b>Satıcı:</b> ' + esc(s.full_name) + (s.company ? ' · ' + esc(s.company) : '') + ' · ' + esc(s.phone) + ' · ' + esc(s.email) + (s.city ? ' · ' + esc(s.city) : '') + '</p>' +
       '<p class="meta"><b>Ürün:</b> ' + esc(l.product_type) + ' · ' + esc(l.quantity) + ' ' + esc(l.unit) + (l.city ? ' · ' + esc(l.city) : '') + (l.tds_path ? ' · <a href="#" data-tds="' + esc(l.tds_path) + '">TDS (PDF)</a>' : '') + '</p>' +
-      '<p class="meta"><b>Palet:</b> 1 palet = ' + esc(l.pallet_qty) + ' ' + esc(l.unit) + ((l.price_tiers || []).length ? ' · <b>Kademeler (satıcı → liste):</b> ' + l.price_tiers.map(t => t.min_pallets + '+ palet: $' + t.price + ' → $' + (Math.round(t.price * (1 + Number(l.margin_pct) / 100) * 100) / 100)).join(' · ') : ' · kademe yok') + '</p>' +
+      '<p class="meta"><b>' + H.ambSwap('Palet', l) + ':</b> 1 ' + H.ambSwap('palet', l) + ' = ' + esc(l.pallet_qty) + ' ' + esc(l.unit) + ((l.price_tiers || []).length ? ' · <b>Kademeler (satıcı → liste):</b> ' + l.price_tiers.map(t => t.min_pallets + '+ ' + H.ambSwap('palet', l) + ': $' + t.price + ' → $' + (Math.round(t.price * (1 + Number(l.margin_pct) / 100) * 100) / 100)).join(' · ') : ' · kademe yok') + '</p>' +
       '<p class="meta"><b>Stok:</b> ' + (l.availability === 'incoming' ? 'Bağlantılı — ' + dateTR(l.expected_date) + ' tarihinde stoğa girer' : 'Hazır stok') + ' · güncelleme: ' + dateTR(l.stock_updated_at) + '</p>' +
       (l.description ? '<p class="desc">' + esc(l.description) + '</p>' : '') +
       '<div class="agrid">' +

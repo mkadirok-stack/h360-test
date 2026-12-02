@@ -153,8 +153,8 @@
     const sk = H.stock(l);
     parts.unshift('<span class="chip ' + sk.cls + '">' + esc(sk.label) + '</span>');
     const pq = Number(l.pallet_qty || 1);
-    parts.unshift('<span class="chip">' + t('Min. Sipariş: 1 Palet ({q} {u})', { q: Number(l.pallet_kg || 1000).toLocaleString('tr-TR'), u: 'kg' }) + '</span>');
-    if ((l.price_tiers_public || []).length) parts.push('<span class="chip chip-hi">' + t('Palet bazlı fiyat') + '</span>');
+    parts.unshift('<span class="chip">' + H.ambSwap(t('Min. Sipariş: 1 Palet ({q} {u})', { q: Number(l.pallet_kg || 1000).toLocaleString('tr-TR'), u: 'kg' }), l) + '</span>');
+    if ((l.price_tiers_public || []).length) parts.push('<span class="chip chip-hi">' + H.ambSwap(t('Palet bazlı fiyat'), l) + '</span>');
     return '<p class="chips">' + parts.join('') + '</p>';
   }
 
