@@ -351,7 +351,7 @@
     const { data } = await sb.from('price_notices').select('*').order('created_at', { ascending: false }).limit(200);
     priceL = data || [];
   }
-  const fmtAmt = p => (p.direction === 'zam' ? '+' : '−') + Number(p.amount).toLocaleString('tr-TR') + (p.unit === '%' ? ' %' : ' ' + p.unit);
+  const fmtAmt = p => (p.direction === 'zam' ? '+' : '−') + Number(p.amount).toLocaleString('tr-TR') + (p.unit === '%' ? ' %' : ' ' + String(p.unit).replace('/ton', '/Ton'));
   function renderPrices() {
     const mats = [...new Set(materialsL.map(m => m.name))];
     view.innerHTML = '<h3>Üretici fiyat duyurusu ekle</h3><p class="hint">Petkim vb. zam/indirim bilgisini sen girersin; yalnızca giriş yapmış üyeler Haberler sayfasında görür.</p>' +

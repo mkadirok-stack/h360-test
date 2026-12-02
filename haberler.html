@@ -43,7 +43,7 @@
     if (pr.error) pbox.innerHTML = '<p class="form-note err">' + t('Fiyat duyuruları yüklenemedi.') + '</p>';
     else if (!pr.data.length) pbox.innerHTML = '<p class="sub">' + t('Henüz fiyat duyurusu yok.') + '</p>';
     else pbox.innerHTML = pr.data.map(p => {
-      const amt = (p.direction === 'zam' ? '+' : '−') + Number(p.amount).toLocaleString('tr-TR') + (p.unit === '%' ? ' %' : ' ' + p.unit);
+      const amt = (p.direction === 'zam' ? '+' : '−') + Number(p.amount).toLocaleString('tr-TR') + (p.unit === '%' ? ' %' : ' ' + String(p.unit).replace('/ton', '/Ton'));
       return '<article class="card newsitem"><span class="badge" style="background:' + (p.direction === 'zam' ? '#fee4e2;color:#b42318' : '#dcfae6;color:#067647') + '">' + t(p.direction === 'zam' ? 'ZAM' : 'İNDİRİM') + '</span> ' +
         '<h3>' + esc(p.manufacturer) + ' · ' + esc(p.material || t('Tüm ürünler')) + ' · ' + amt + '</h3>' +
         (p.note ? '<p>' + esc(p.note) + '</p>' : '') +
