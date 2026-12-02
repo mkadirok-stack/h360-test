@@ -180,6 +180,8 @@ label.radio input{margin-top:4px}
 .pricebox{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--alt);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin:16px 0}
 .wa-cta{background:#25d366}
 .wa-cta:hover{background:#1ebe5a}
+.wa-cta.wa-icon{display:inline-flex;align-items:center;justify-content:center;padding:10px 28px;line-height:0;color:#fff}
+.wa-cta.wa-icon svg{display:block}
 .facts{display:flex;gap:32px;flex-wrap:wrap;margin:16px 0}
 .facts dt{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
 .facts dd{margin:0;font-weight:600}
