@@ -337,6 +337,7 @@ window.I18N_RU = {
   'Fiyat kademeleri geçersiz: palet sayısı artmalı, fiyat bir öncekinden yüksek olmamalı.': 'Неверные ценовые уровни: количество паллет должно расти, цена не должна превышать предыдущую.',
   'Toplam miktar en az 1 palet olmalıdır.': 'Общее количество должно быть не менее 1 паллеты.',
   'Big Bag': 'Биг-бэг',
+  'Hammadde360, {c} markasıdır.': 'Hammadde360 — торговая марка {c}.',
   'Ambalaj Türü': 'Тип упаковки',
   'Big Bag Ağırlığı (kg)': 'Вес биг-бэга (кг)',
   'Palet bazlı fiyat': 'Цена по паллетам',

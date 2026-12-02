@@ -14,7 +14,7 @@
   const EKRAN = { ok: '#6ee7a0', warn: '#fbbf24', bad: '#f87171', off: '#2e2c3a' };
   // Masa konumu [x, y, genişlik]; her ekip kendi odasında. Sıra renk/görünüm için sabit.
   const YER = {
-    ceo_ajani: [2.45, 2.6, 2.6], denetci_ajani: [9.7, 2.6, 2], arge_ekibi: [16.2, 2.6, 2],
+    ceo_ajani: [2.45, 2.6, 2.6], denetci_ajani: [9.7, 2.6, 2], yedek_ajani: [11.9, 4.4, 2], arge_ekibi: [16.2, 2.6, 2],
     pazarlama_seller: [1.0, 10.6, 2], pazarlama_buyer: [4.8, 10.6, 2], satis_ajani: [1.0, 14.4, 2], kesif_ajani: [4.8, 14.4, 2],
     katalog_ajani: [9.4, 10.6, 2], pencere_bekcisi: [13.4, 10.6, 2], ilan_takipcisi: [9.4, 14.4, 2], siparis_takipcisi: [13.4, 14.4, 2],
     kur_ajani: [18.0, 10.6, 2], haber_ajani: [21.8, 10.6, 2], tds_ajani: [18.0, 14.4, 2], raporcu_ajani: [21.8, 14.4, 2],

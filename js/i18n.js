@@ -347,6 +347,7 @@
     'TDS (üretici)': ['TDS (manufacturer)', 'TDS (fabricant)', 'TDS (الشركة المصنّعة)'],
     'Teknik veri sayfası (TDS)': ['Technical data sheet (TDS)', 'Fiche technique (TDS)', 'ورقة البيانات الفنية (TDS)'],
     'Big Bag': ['Big bag', 'Big bag', 'بيغ باغ'],
+    'Hammadde360, {c} markasıdır.': ['Hammadde360 is a brand of {c}.', 'Hammadde360 est une marque de {c}.', 'Hammadde360 علامة تجارية تابعة لـ {c}.'],
     'Ambalaj Türü': ['Packaging Type', 'Type d\'emballage', 'نوع التعبئة'],
     'Big Bag Ağırlığı (kg)': ['Big bag weight (kg)', 'Poids du big bag (kg)', 'وزن البيغ باغ (كغ)'],
     // ---- Palet

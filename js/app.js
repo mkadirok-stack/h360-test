@@ -60,7 +60,7 @@
       '</div></header>';
     if (!document.querySelector('footer.footer')) {
       const f = document.createElement('footer'); f.className = 'footer';
-      f.innerHTML = '<div class="container"><span>© ' + new Date().getFullYear() + ' ' + tt('Hammadde360. Tüm hakları saklıdır.') + '</span><div class="flinks"><a href="kosullar.html">' + tt('Koşullar ve Sözleşmeler') + '</a></div></div>';
+      f.innerHTML = '<div class="container"><span>© ' + new Date().getFullYear() + ' ' + tt('Hammadde360. Tüm hakları saklıdır.') + ' · ' + tt('Hammadde360, {c} markasıdır.', { c: 'WATRAW PLASTİK İTHALAT İHRACAT LTD. ŞTİ.' }) + '</span><div class="flinks"><a href="kosullar.html">' + tt('Koşullar ve Sözleşmeler') + '</a></div></div>';
       document.body.appendChild(f);
     }
     const btn = host.querySelector('.menu-btn'), menu = host.querySelector('#menu');
