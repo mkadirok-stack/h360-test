@@ -54,7 +54,7 @@
 
     // ---- Ana sayfa
     'Hammadde360 | Hammadde Tedariği': ['Hammadde360 | Raw Material Supply', 'Hammadde360 | Approvisionnement en matières premières', 'Hammadde360 | توريد المواد الخام'],
-    'Hammadde360: PP, PE, PVC, PET, PS, ABS, PA ve geri dönüşümlü plastik hammadde satışı. Rekabetçi fiyat, hızlı teslimat, kaliteli tedarik.': ['Hammadde360: PP, PE, PVC, PET, PS, ABS, PA and recycled plastic raw materials. Competitive prices, fast delivery, quality supply.', 'Hammadde360 : matières premières plastiques PP, PE, PVC, PET, PS, ABS, PA et recyclées. Prix compétitifs, livraison rapide, approvisionnement de qualité.', 'Hammadde360: مواد خام بلاستيكية PP وPE وPVC وPET وPS وABS وPA ومعاد تدويرها. أسعار تنافسية وتسليم سريع وتوريد عالي الجودة.'],
+    'Hammadde360: PP, PE, PVC, PET, PS, ABS, PA ve geri dönüşümlü hammadde satışı. Rekabetçi fiyat, hızlı teslimat, kaliteli tedarik.': ['Hammadde360: PP, PE, PVC, PET, PS, ABS, PA and recycled raw materials. Competitive prices, fast delivery, quality supply.', 'Hammadde360 : matières premières PP, PE, PVC, PET, PS, ABS, PA et recyclées. Prix compétitifs, livraison rapide, approvisionnement de qualité.', 'Hammadde360: مواد خام PP وPE وPVC وPET وPS وABS وPA ومعاد تدويرها. أسعار تنافسية وتسليم سريع وتوريد عالي الجودة.'],
     'Hammadde Tedarikçiniz': ['Your Raw Material Supplier', 'Votre fournisseur de matières premières', 'مورّد المواد الخام الخاص بك'],
     'HERO_H1': ['The right raw material for your production,<br>with <em>360°</em> assurance in every way.', 'La bonne matière première pour votre production,<br>avec une garantie <em>360°</em> à tous égards.', 'المادة الخام المناسبة لإنتاجك،<br>بضمان <em>360°</em> من كل الجوانب.'],
     'PP, PE, PVC, PET, PS, ABS ve daha fazlası. Birincil ve geri dönüşümlü granüller; rekabetçi fiyat, düzenli stok ve zamanında teslimat.': ['PP, PE, PVC, PET, PS, ABS and more. Virgin and recycled granules; competitive prices, regular stock and on-time delivery.', 'PP, PE, PVC, PET, PS, ABS et plus encore. Granulés vierges et recyclés ; prix compétitifs, stock régulier et livraison dans les délais.', 'PP وPE وPVC وPET وPS وABS وأكثر. حبيبات أصلية ومعاد تدويرها؛ أسعار تنافسية ومخزون منتظم وتسليم في الوقت المحدد.'],
@@ -324,7 +324,7 @@
     'Talebinizde en kısa sürede dönüş sağlanacaktır.': ['We will get back to you as soon as possible after your request.', 'Nous reviendrons vers vous dans les meilleurs délais après votre demande.', 'سنرد عليك في أقرب وقت ممكن بعد طلبك.'],
     'Haberler': ['News', 'Actualités', 'الأخبار'],
     'Sektörden Haberler': ['Industry News', 'Actualités du secteur', 'أخبار القطاع'],
-    'Plastik sektöründen güncel haberler': ['Latest news from the plastics industry', 'Dernières actualités du secteur des plastiques', 'آخر أخبار قطاع البلاستيك'],
+    'Sektörden güncel haberler': ['Latest industry news', 'Dernières actualités du secteur', 'آخر أخبار القطاع'],
     'Tüm haberler': ['All news', 'Toutes les actualités', 'جميع الأخبار'],
     'Kaynak:': ['Source:', 'Source :', 'المصدر:'],
     'Henüz haber yok.': ['No news yet.', 'Aucune actualité pour le moment.', 'لا توجد أخبار بعد.'],

@@ -38,7 +38,7 @@ window.I18N_RU = {
 
   // ---- Ana sayfa
   'Hammadde360 | Hammadde Tedariği': 'Hammadde360 | Поставки сырья',
-  'Hammadde360: PP, PE, PVC, PET, PS, ABS, PA ve geri dönüşümlü plastik hammadde satışı. Rekabetçi fiyat, hızlı teslimat, kaliteli tedarik.': 'Hammadde360: продажа пластикового сырья PP, PE, PVC, PET, PS, ABS, PA, а также вторичного. Конкурентные цены, быстрая доставка, качественные поставки.',
+  'Hammadde360: PP, PE, PVC, PET, PS, ABS, PA ve geri dönüşümlü hammadde satışı. Rekabetçi fiyat, hızlı teslimat, kaliteli tedarik.': 'Hammadde360: продажа сырья PP, PE, PVC, PET, PS, ABS, PA, а также вторичного. Конкурентные цены, быстрая доставка, качественные поставки.',
   'Hammadde Tedarikçiniz': 'Ваш поставщик сырья',
   'HERO_H1': 'Подходящее сырьё для вашего производства,<br>с гарантией <em>360°</em> во всём.',
   'PP, PE, PVC, PET, PS, ABS ve daha fazlası. Birincil ve geri dönüşümlü granüller; rekabetçi fiyat, düzenli stok ve zamanında teslimat.': 'PP, PE, PVC, PET, PS, ABS и многое другое. Первичные и вторичные гранулы; конкурентные цены, регулярные запасы и поставка в срок.',
@@ -307,7 +307,7 @@ window.I18N_RU = {
   'Talebinizde en kısa sürede dönüş sağlanacaktır.': 'После вашего запроса мы свяжемся с вами в кратчайшие сроки.',
   'Haberler': 'Новости',
   'Sektörden Haberler': 'Новости отрасли',
-  'Plastik sektöründen güncel haberler': 'Свежие новости пластиковой отрасли',
+  'Sektörden güncel haberler': 'Свежие новости отрасли',
   'Tüm haberler': 'Все новости',
   'Kaynak:': 'Источник:',
   'Henüz haber yok.': 'Новостей пока нет.',
