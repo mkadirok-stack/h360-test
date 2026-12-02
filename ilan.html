@@ -39,7 +39,7 @@
     (l.sector ? fact(t('Sektör'), l.sector) : '') + (l.material ? fact(t('Ürün Grubu'), l.material) : '') +
     (l.brand ? fact(t('Marka'), l.brand) : '') + (l.product_code ? fact(t('Ürün Kodu'), l.product_code) : '') +
     Object.keys(l.attrs || {}).filter(k => defMap[k] && l.attrs[k] !== '' && l.attrs[k] !== null)
-      .map(k => fact(t(defMap[k].label), l.attrs[k] + (defMap[k].unit ? ' ' + defMap[k].unit : ''))).join('');
+      .map(k => fact(H.etiket(defMap[k].label), l.attrs[k] + (defMap[k].unit ? ' ' + defMap[k].unit : ''))).join('');
 
   document.title = l.title + ' | Hammadde360';
   const u = ' ' + t('/ {u} + %{v} KDV', { u: esc(H.cap(t(l.unit || 'birim'))), v: Number(l.vat_pct ?? 20) });
@@ -65,7 +65,7 @@
       : '<div class="pricebox"><div class="price big">' + price + '<small>' + u + '</small>' +
         '</div>' +
         '<a class="btn wa-cta" target="_blank" rel="noopener" href="' + waLink(msg) + '">WhatsApp ile sor / teklif ver</a><p class="hint">' + t('Talebinizde en kısa sürede dönüş sağlanacaktır.') + '</p></div>') +
-    '<p class="hint">' + t('Fiyatlar USD cinsindendir ve KDV hariçtir; bu ilan için KDV oranı %{v} olup fiyata ayrıca eklenir. Faturalandırma, fatura tarihindeki TCMB döviz satış kuru esas alınarak TL olarak yapılır.', { v: Number(l.vat_pct ?? 20) }) + '</p>' + '<dl class="facts"><div><dt>Miktar</dt><dd>' + esc(l.quantity) + ' ' + esc(t(l.unit)) + '</dd></div>' + '<div><dt>' + t('Stok Durumu') + '</dt><dd><span class="chip ' + H.stock(l).cls + '">' + esc(H.stock(l).label) + '</span>' + (l.stock_updated_at ? '<br><small>' + t('Stok güncelleme: {d}', { d: dateTR(l.stock_updated_at) }) + '</small>' : '') + '</dd></div>' + '<div><dt>' + t('Min. sipariş') + '</dt><dd>1 ' + t('palet') + ' (' + Number(l.pallet_kg || 1000).toLocaleString('tr-TR') + ' kg)</dd></div>' + productFacts +
+    '<p class="hint">' + t('Fiyatlar USD cinsindendir ve KDV hariçtir; bu ilan için KDV oranı %{v} olup fiyata ayrıca eklenir. Faturalandırma, fatura tarihindeki TCMB döviz satış kuru esas alınarak TL olarak yapılır.', { v: Number(l.vat_pct ?? 20) }) + '</p>' + '<dl class="facts"><div><dt>Miktar</dt><dd>' + esc(l.quantity) + ' ' + esc(H.cap(t(l.unit))) + '</dd></div>' + '<div><dt>' + t('Stok Durumu') + '</dt><dd><span class="chip ' + H.stock(l).cls + '">' + esc(H.stock(l).label) + '</span>' + (l.stock_updated_at ? '<br><small>' + t('Stok Güncelleme: {d}', { d: dateTR(l.stock_updated_at) }) + '</small>' : '') + '</dd></div>' + '<div><dt>' + t('Min. Sipariş') + '</dt><dd>1 ' + H.cap(t('palet')) + ' (' + Number(l.pallet_kg || 1000).toLocaleString('tr-TR') + ' kg)</dd></div>' + productFacts +
     (l.city ? '<div><dt>Depo Teslim</dt><dd>' + esc(l.city) + '</dd></div>' : '') + '</dl>' +
     (l.description ? '<h3>Açıklama</h3><p class="desc">' + esc(l.description) + '</p>' : '');
   // Palet bazlı fiyat tablosu + hesaplayıcı (minimum sipariş 1 palet) — fiyat gizliyken gösterilmez

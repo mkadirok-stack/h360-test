@@ -101,7 +101,7 @@
   const F = IlanFiltre, $ = s => document.querySelector(s);
   const gruplar = $('#gruplar'), sira = $('#sira'), panel = $('#fpanel'), adet = $('#adet'), secili = $('#secili'), fac = $('#fac');
   const alan = k => panel.querySelector('[data-f="' + k + '"]');
-  const STOK = { ready: 'Hazır stok', incoming: 'Bağlantılı' };
+  const STOK = { ready: 'Hazır Stok', incoming: 'Bağlantılı' };
   const secimler = F.SECIM.filter(k => k !== 'grup');
   [...new Set(data.map(l => l.material).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr')).forEach(v => document.getElementById('talepmat').insertAdjacentHTML('beforeend', '<option value="' + esc(v) + '"></option>'));
   if (!data.some(l => F.fiyat(l) !== null)) document.querySelectorAll('[data-fiyat]').forEach(e => { e.hidden = true; e.disabled = true; });
@@ -149,11 +149,11 @@
   function chips(l) {
     const a = l.attrs || {};
     const parts = Object.keys(a).filter(k => defMap[k] && defMap[k].show_in_list && a[k] !== '' && a[k] !== null)
-      .map(k => '<span class="chip">' + esc(t(defMap[k].label)) + ': <b>' + esc(a[k]) + '</b>' + (defMap[k].unit ? ' ' + esc(defMap[k].unit) : '') + '</span>');
+      .map(k => '<span class="chip">' + esc(H.etiket(defMap[k].label)) + ': <b>' + esc(a[k]) + '</b>' + (defMap[k].unit ? ' ' + esc(defMap[k].unit) : '') + '</span>');
     const sk = H.stock(l);
     parts.unshift('<span class="chip ' + sk.cls + '">' + esc(sk.label) + '</span>');
     const pq = Number(l.pallet_qty || 1);
-    parts.unshift('<span class="chip">' + t('Min. sipariş: 1 palet ({q} {u})', { q: Number(l.pallet_kg || 1000).toLocaleString('tr-TR'), u: 'kg' }) + '</span>');
+    parts.unshift('<span class="chip">' + t('Min. Sipariş: 1 Palet ({q} {u})', { q: Number(l.pallet_kg || 1000).toLocaleString('tr-TR'), u: 'kg' }) + '</span>');
     if ((l.price_tiers_public || []).length) parts.push('<span class="chip chip-hi">' + t('Palet bazlı fiyat') + '</span>');
     return '<p class="chips">' + parts.join('') + '</p>';
   }
