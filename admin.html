@@ -145,7 +145,7 @@
       '<label>Stok durumu<select data-f="avail"><option value="ready"' + (l.availability !== 'incoming' ? ' selected' : '') + '>Hazır stok</option><option value="incoming"' + (l.availability === 'incoming' ? ' selected' : '') + '>Bağlantılı</option></select></label>' +
       '<label>Stoğa giriş tarihi (bağlantılıysa)<input type="date" data-f="exp" value="' + (l.expected_date || '') + '"></label>' +
       '<label>Kategori<select data-f="cat">' + catOptions(l.category_id) + '</select></label>' +
-      '<label class="newcat" hidden>Yeni kategori adı<input data-f="newcat" placeholder="Örn: Plastik / PP"></label>' +
+      '<label class="newcat" hidden>Yeni kategori adı<input data-f="newcat" placeholder="Örn: PP"></label>' +
       '</div><p class="hint" data-hint></p><div class="actions">' + actions + '</div></article>';
   }
 
@@ -624,7 +624,7 @@
         '<td><button class="btn btn-sm" data-pr="mail" type="button">Mail gir</button> <button class="btn btn-sm btn-dark" data-pr="pause" type="button">Bırak</button></td></tr>').join('') + '</tbody></table></div>' : '<p class="sub">Yok.</p>') +
       '<h3 style="margin-top:24px">Firma listesi yükle (CSV)</h3>' +
       '<form id="csvform" class="form"><p class="hint">Sütunlar: <code>tur;firma;eposta;web;sehir</code> (tur: satici veya alici). Sadece kurumsal e-postalar alınır (gmail/hotmail vb. atlanır). Aynı e-posta tekrar eklenmez.</p>' +
-      '<textarea name="csv" rows="6" placeholder="tur;firma;eposta;web;sehir&#10;satici;ÖRNEK PLASTİK A.Ş.;satis@ornekplastik.com.tr;ornekplastik.com.tr;Gebze"></textarea>' +
+      '<textarea name="csv" rows="6" placeholder="tur;firma;eposta;web;sehir&#10;satici;ÖRNEK HAMMADDE A.Ş.;satis@ornekhammadde.com.tr;ornekhammadde.com.tr;Gebze"></textarea>' +
       '<button class="btn" type="submit">Yükle</button></form>' +
       '<h3 style="margin-top:24px">Son gönderilen mailler</h3>' +
       (mailLog.length ? '<div class="tablewrap"><table class="table"><thead><tr><th>Zaman</th><th>Tür</th><th>Alıcı</th><th>Konu</th><th>Sonuç</th></tr></thead><tbody>' + mailLog.map(m =>
