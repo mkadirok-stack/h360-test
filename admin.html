@@ -160,10 +160,6 @@
       if (cp < sp) { t = 'Kampanya fiyatı satıcı fiyatının (' + money(sp) + ') altında olamaz.'; bad = true; }
       else t += ' Kampanyada kalan kâr: ' + money(cp - sp) + ' / birim.';
     }
-    const d = H.cfg.CASH_DISCOUNT_PCT || 0;
-    const eff = (cp !== null && cp >= sp) ? cp : lp, cash = Math.round(eff * (1 - d / 100) * 100) / 100;
-    t += ' Nakit (%' + d + ' iskonto) fiyat: ' + money(cash) + (cash < sp ? ' — satıcı fiyatının ALTINDA!' : ' · kâr ' + money(cash - sp) + ' / birim');
-    if (cash < sp) bad = true;
     h.textContent = t; h.classList.toggle('err', bad);
   }
 
@@ -402,6 +398,7 @@
     ['kesif_ajani', 'Keşif Ajanı', 'Web aramasıyla Türkiye\'deki yeni aday firmaları bulur; e-postayı firmanın kendi sitesinden doğrular; ulaşamadığını bildirir.', 'Her gün 09:00-09:30'],
     ['haber_ajani', 'Haber Ajanı', 'Yayıncıların RSS akışından plastik HAMMADDE haberlerini alır (ücretsiz), kaynak adı, bağlantısı ve orijinal başlığıyla sitede Haberler sayfasında yayınlar; makine/fuar haberlerini eler.', 'Her 2 saatte bir (07:00-23:00)'],
     ['tds_ajani', 'TDS Ajanı', 'Kataloğa eklenen ürünlerin TDS (teknik veri sayfası) PDF bağlantısını üreticinin sitesinden bulur, doğrular ve ürüne bağlar. Müşteri uğraşmaz; marka sitesi tanımlı olmalıdır.', 'Her 15 dk (08:00-22:00), ürün başına 14 günde bir'],
+    ['teknik_kontrol_ajani', 'Teknik Kontrol', 'İlanlardaki MFI, yoğunluk, kullanım alanı ve ürün kodunu üretici TDS belgesine göre doğrular ve düzeltir (satıcı/Excel yanlış yazmış olabilir). Düzeltmeyi "eski → yeni" olarak bildirir; TDS başka ürüne aitse veya okunamıyorsa dokunmaz. Doğrulanan değerler kalıcıdır: Excel aktarımı geri ezmez.', 'Her 10 dk (08:00-22:00), ürün başına 30 günde bir'],
     ['pencere_bekcisi', 'Pencere Bekçisi', 'İlan değişiklik penceresinin (hafta içi 08:00-17:00 kilitli; 17:00-08:00 ve Cuma 17:00-Pazartesi 08:00 açık) ve fiyat gizlemenin doğru işlediğini doğrular; uyumsuzlukta telefona uyarı gönderir. Yalnızca okur.', 'Her dakika'],
     ['ilan_takipcisi', 'İlan Takipçisi', 'Satıcıların ilan kaldırma ve fiyat revizelerini izler; büyük fiyat değişiminde (±%15) uyarır; sabah saat 07:30 itibarıyla gece değişikliklerinin özetini gönderir. Yalnızca okur.', 'Her 5 dk · özet 07:30'],
     ['siparis_takipcisi', 'Sipariş Takipçisi', 'Yeni siparişte proforma PDF dosyasını üretip alıcıya mail atar; süresi dolanları kapatır, bitmeden hatırlatır; imzalı belge gelince ve ödeme gecikince ofise bildirir. Ödendi işaretini insan koyar.', 'Her dakika'],

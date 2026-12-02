@@ -48,7 +48,7 @@
       '<div><dt>Hesap sahibi</dt><dd>' + esc(p.account_name || '') + '</dd></div>' +
       '<div><dt>Tutar</dt><dd><b>' + money(p.total) + '</b> (KDV dahil)' + (fx ? '<br><small>' + H.tl(p.total, fx) + ' — bilgi amaçlı; faturalandırma fatura tarihindeki TCMB döviz satış kuru ile yapılır</small>' : '') + '</dd></div>' +
       '<div><dt>Açıklama</dt><dd><b>' + esc(p.proforma_no) + '</b> yazınız</dd></div></dl>' +
-      '<p class="hint">Nakit (peşin) ödemelerde %' + H.cfg.CASH_DISCOUNT_PCT + ' iskonto uygulanır; ödeme sonrası teyit için bizimle iletişime geçebilirsiniz.</p></div>';
+      '<p class="hint">Ödeme sonrası teyit için bizimle iletişime geçebilirsiniz.</p></div>';
   }
 
   async function card(o) {
