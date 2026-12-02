@@ -5,6 +5,7 @@
   const tt = window.t || ((s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? v[k] : m)) : s);
   const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
 
+  const cap = s => { s = String(s ?? ''); return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Fiyatlar USD. TL karşılığı TCMB döviz satış kuruyla hesaplanır.
   const money = n => (n === null || n === undefined || n === '') ? '' :
@@ -92,9 +93,9 @@
         '<li>Uygulamada görünen 6 haneli kodu aşağıya yazın.</li></ol>' +
         '<p class="mfa-qr"><img src="' + esc(en.data.totp.qr_code) + '" alt="QR kod" width="180" height="180"></p>';
     }
-    main.innerHTML = '<div class="gate mfa"><h2>İki aşamalı doğrulama</h2>' +
+    main.innerHTML = '<div class="gate mfa"><h2>İki Aşamalı Doğrulama</h2>' +
       (setup || '<p>Yönetim paneli için doğrulama uygulamanızdaki 6 haneli kodu girin.</p>') +
-      '<form id="mfa-form" class="form" style="max-width:320px;margin:0 auto"><label>6 haneli kod<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>' +
+      '<form id="mfa-form" class="form" style="max-width:320px;margin:0 auto"><label>6 Haneli Kod<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>' +
       '<button class="btn" type="submit">Doğrula</button><p class="form-note" id="mfa-note" role="status"></p></form></div>';
     return new Promise(resolve => {
       const f = document.getElementById('mfa-form'), note = document.getElementById('mfa-note');
@@ -184,5 +185,5 @@
     if (error) return null; favs.add(l.id); return true;
   }
   const favBtn = (l, on) => '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + l.id + '" aria-pressed="' + !!on + '" title="' + tt(on ? 'Favorilerden çıkar' : 'Favorilere ekle') + '">' + (on ? '★' : '☆') + '</button>';
-  window.H = { sb, cfg, esc, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
+  window.H = { sb, cfg, esc, cap, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
 })();
