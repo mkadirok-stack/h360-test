@@ -424,3 +424,24 @@ fieldset.tiers legend{font-weight:600;font-size:.92rem;padding:0 6px}
 .cform{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.cform textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;resize:vertical}
 
 .jform{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jform input[name=t],.jform input[name=b]{flex:1;min-width:200px}.jform input,.jform select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit}
+
+/* Sözleşme penceresi */
+.sz-ortu{position:fixed;inset:0;z-index:100000;background:rgba(11,37,64,.65);display:flex;align-items:center;justify-content:center;padding:14px}
+.sz-pencere{background:#fff;color:var(--text);border-radius:var(--radius);width:100%;max-width:720px;max-height:100%;display:flex;flex-direction:column;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:start}
+.sz-pencere h3{margin:0 0 12px}
+.sz-akis{overflow-y:auto;min-height:120px;height:60vh;flex:0 1 auto;border:1px solid var(--line);border-radius:10px;padding:14px}
+.sz-ozet{background:var(--alt);border-radius:10px;padding:12px 14px}
+.sz-ozet ul{margin:8px 0 0;padding-inline-start:20px}
+.sz-ozet li{margin:4px 0}
+.sz-uyari{border:2px solid var(--accent);border-radius:10px;padding:10px 12px;margin:12px 0}
+.sz-metin{font-size:.9rem}
+.sz-metin h4{margin:18px 0 8px;font-size:1rem}
+.sz-metin h1,.sz-metin h2{font-size:.98rem;margin:16px 0 6px}
+.sz-metin table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
+.sz-metin th,.sz-metin td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.sz-metin th p,.sz-metin td p{margin:0}
+.sz-ipucu{margin:8px 0 0}
+.sz-dugmeler{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.sz-dugmeler .sz-vazgec{background:#fff;color:var(--text);border:1px solid var(--line)}
+.sz-dugmeler .sz-kabul:disabled{opacity:.45;cursor:not-allowed}
+.gate label.sz-tek{justify-content:center;text-align:start;margin:0 0 14px}
