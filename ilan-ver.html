@@ -124,21 +124,23 @@
     if (me.role === 'admin') return;
     const ok = await sb.rpc('satici_sozlesme_onayli');
     if (ok.data === true) return;
-    const docs = await sb.from('contract_docs').select('*').eq('active', true).order('key');
-    const list = docs.data || [];
     $('picker').hidden = true; $('req-form').hidden = true; $('listing-form').hidden = true;
     const kapi = $('sozlesme-kapi'); kapi.hidden = false;
     kapi.innerHTML = '<div class="gate"><h3>Satıcı Sözleşmelerini Onaylayın</h3>' +
       '<p>İlan verebilmek için aşağıdaki metinleri okuyup onaylamanız gerekir. Onayınız tarih, sürüm ve bağlantı bilgisiyle kaydedilir.</p>' +
-      list.map(d => '<label class="check"><input type="checkbox" class="sz" required> <span><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a> (sürüm ' + esc(d.version) + ') metnini okudum ve kabul ediyorum.</span></label>').join('') +
+      '<label class="check sz-tek"><input type="checkbox" id="sz-kutu"> <span>Satıcı İlan Kuralları ve Satıcı Aracılık Sözleşmesi\'ni okudum, kabul ediyorum.</span></label>' +
       '<p class="hint">İlan değişiklik saatleri: hafta içi 08:00–17:00 arası yayındaki ilanı kendiniz kaldıramaz veya revize edemezsiniz; bu saatlerde bizimle iletişime geçersiniz.</p>' +
       '<button class="btn" id="sz-btn" type="button" disabled>Onayla ve Devam Et</button> <p class="form-note" id="sz-note" role="status"></p></div>';
-    const boxes = () => [...kapi.querySelectorAll('.sz')];
-    kapi.addEventListener('change', () => { $('sz-btn').disabled = !boxes().length || !boxes().every(b => b.checked); });
+    const hata = m => { $('sz-note').className = 'form-note err'; $('sz-note').textContent = m; };
+    const sz = await H.sozlesmeYukle();
+    if (!sz) return hata(t('Sözleşme metni yüklenemedi. Sayfayı yenileyip tekrar deneyin.'));
+    const onayAl = sz.kutu($('sz-kutu'), 'satici', { baslik: 'Satıcı Sözleşmeleri' }, o => { $('sz-btn').disabled = !o; }, hata);
     $('sz-btn').addEventListener('click', async () => {
+      const o = onayAl();
+      if (!o) return;
       $('sz-btn').disabled = true;
-      const r = await sb.rpc('satici_sozlesme_onayla', { p_user_agent: navigator.userAgent });
-      if (r.error) { $('sz-btn').disabled = false; $('sz-note').className = 'form-note err'; $('sz-note').textContent = 'Onay kaydedilemedi: ' + r.error.message; return; }
+      const r = await sb.rpc('satici_sozlesme_onayla', { p_user_agent: o.user_agent, p_read_seconds: o.read_seconds, p_scrolled: o.scrolled });
+      if (r.error) { $('sz-btn').disabled = false; return hata(t('Onay kaydedilemedi: {m}', { m: r.error.message })); }
       location.reload();
     });
   })();

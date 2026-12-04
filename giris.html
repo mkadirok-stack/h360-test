@@ -54,6 +54,7 @@
         <label>Şifre (en az 8 karakter)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
       </div>
       <label class="check"><input type="checkbox" name="kvkk" required> <span>Kişisel verilerimin üyelik ve ilan süreçlerinde işlenmesini kabul ediyorum. (Aydınlatma metni şirket kurulduktan sonra eklenecektir.)</span></label>
+      <label class="check"><input type="checkbox" name="sozlesme" required> <span>Üyelik Sözleşmesi ve Satış Koşulları'nı okudum, kabul ediyorum.</span></label>
       <p class="hint"><a href="kosullar.html#uyelik" target="_blank">Üyelik sözleşmesi ve satış koşulları</a></p>
       <label class="check"><input type="checkbox" name="marketing"> <span>Kampanya, duyuru ve yeni ilanlardan e-posta ile haberdar olmak istiyorum. (İsteğe bağlı)</span></label>
       <button class="btn" type="submit">Üye Ol</button>
@@ -130,6 +131,9 @@
     go(p ? p.role : 'buyer');
   });
 
+  let uyeOnay = () => null;
+  H.sozlesmeYukle().then(sz => { if (sz) uyeOnay = sz.kutu(signupForm.elements.sozlesme, 'uye', {}, null, m => say($('#signup-note'), m, 'err')); });
+
   signupForm.addEventListener('submit', async e => {
     e.preventDefault();
     const note = $('#signup-note'), f = new FormData(signupForm);
@@ -137,6 +141,8 @@
     if (f.get('country') === 'Türkiye' && !f.get('city')) return say(note, t('Lütfen şehir seçin.'), 'err');
     if ((f.get('password') || '').length < 8) return say(note, 'Şifre en az 8 karakter olmalı.', 'err');
     if (!f.get('kvkk')) return say(note, 'Devam etmek için kişisel veri onayını işaretleyin.', 'err');
+    const sozlesme = uyeOnay();
+    if (!sozlesme) return say(note, t('Devam etmek için üyelik sözleşmesini okuyup onaylayın.'), 'err');
     const picked = [...signupForm.querySelectorAll('input[name=interest]:checked')];
     if (!picked.length) return say(note, t('Lütfen ilgilendiğiniz en az bir ürün grubunu seçin.'), 'err');
     const btn = signupForm.querySelector('button[type=submit]'); btn.disabled = true;
@@ -148,7 +154,7 @@
         data: {
           role: f.get('role'), full_name: f.get('full_name').trim(), company: (f.get('company') || '').trim(),
           phone: f.get('phone').trim(), country: f.get('country') || 'Türkiye', city: f.get('country') === 'Türkiye' ? (f.get('city') || '').trim() : '', interests: picked.map(x => x.dataset.name).join(', '), interest_ids: picked.map(x => Number(x.value)),
-          marketing_consent: !!f.get('marketing')
+          marketing_consent: !!f.get('marketing'), sozlesme
         }
       }
     });
