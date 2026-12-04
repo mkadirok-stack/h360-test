@@ -442,6 +442,7 @@ fieldset.tiers legend{font-weight:600;font-size:.92rem;padding:0 6px}
 .sz-metin th p,.sz-metin td p{margin:0}
 .sz-ipucu{margin:8px 0 0}
 .sz-dugmeler{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
-.sz-dugmeler .sz-vazgec{background:#fff;color:var(--text);border:1px solid var(--line)}
+.sz-dugmeler .sz-vazgec{background:#fff;color:var(--text)!important;border:1px solid var(--line)}
+.sz-dugmeler .sz-vazgec:hover{background:var(--alt)}
 .sz-dugmeler .sz-kabul:disabled{opacity:.45;cursor:not-allowed}
 .gate label.sz-tek{justify-content:center;text-align:start;margin:0 0 14px}
