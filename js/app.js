@@ -112,6 +112,14 @@
     });
   }
 
+  // Sözleşme penceresi betiği yalnız gerektiğinde yüklenir
+  let szSozu = null;
+  const sozlesmeYukle = () => H.sozlesme ? Promise.resolve(H.sozlesme) : (szSozu = szSozu || new Promise(resolve => {
+    const s = document.createElement('script'); s.src = 'js/sozlesme.js';
+    s.onload = () => resolve(H.sozlesme); s.onerror = () => { szSozu = null; resolve(null); };
+    document.head.appendChild(s);
+  }));
+
   // require: null (herkes) | 'login' | ['seller','admin'] gibi rol listesi; mfa:true -> yönetici için iki aşamalı doğrulama
   async function init(opts) {
     opts = opts || {};
@@ -120,6 +128,10 @@
     renderHeader(p, fx);
     if (musteriUygulamasi) document.documentElement.classList.add('in-app');
     musteriPush(p);
+    if (p && ['buyer', 'seller', 'both'].includes(p.role) && !/(kosullar|satici-sozlesmeleri)(\.html)?$/.test(location.pathname)) {
+      const sz = await sozlesmeYukle();
+      if (sz && !(await sz.uyeKontrol())) return null;
+    }
     if (opts.require) {
       if (!p) { gate('Bu sayfayı görmek için giriş yapmanız gerekiyor.', 'giris.html', 'Giriş / Üye Ol'); return null; }
       if (Array.isArray(opts.require) && !opts.require.includes(p.role)) {
@@ -186,5 +198,5 @@
     if (error) return null; favs.add(l.id); return true;
   }
   const favBtn = (l, on) => '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + l.id + '" aria-pressed="' + !!on + '" title="' + tt(on ? 'Favorilerden çıkar' : 'Favorilere ekle') + '">' + (on ? '★' : '☆') + '</button>';
-  window.H = { sb, cfg, esc, cap, etiket, ambSwap, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
+  window.H = { sb, cfg, gate, sozlesmeYukle, esc, cap, etiket, ambSwap, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
 })();

@@ -16,6 +16,31 @@
   }
 
   const D = {
+    // ---- Sözleşme penceresi
+    "Üyelik Sözleşmesi ve Satış Koşulları": ["Membership Agreement and Sales Terms", "Contrat d'adhésion et conditions de vente", "اتفاقية العضوية وشروط البيع"],
+    "Satıcı Sözleşmeleri": ["Seller Agreements", "Contrats vendeur", "اتفاقيات البائع"],
+    "Onaylamadan Önce Bilmeniz Gerekenler": ["What You Should Know Before Accepting", "À savoir avant d'accepter", "ما يجب معرفته قبل الموافقة"],
+    "Lütfen neyi kabul ettiğinizi okuyun.": ["Please read what you are accepting.", "Veuillez lire ce que vous acceptez.", "يرجى قراءة ما توافق عليه."],
+    "Bu özet yalnızca öne çıkan maddeleri gösterir, sözleşmenin yerine geçmez. Bağlayıcı olan aşağıdaki Türkçe tam metindir.": ["This summary shows only the key points and does not replace the agreement. The full Turkish text below is binding.", "Ce résumé ne présente que les points essentiels et ne remplace pas le contrat. Seul le texte intégral en turc ci-dessous fait foi.", "يعرض هذا الملخص أهم البنود فقط ولا يحل محل العقد. النص التركي الكامل أدناه هو الملزم."],
+    "Onay düğmesi, metni sonuna kadar kaydırınca açılır.": ["The accept button unlocks once you scroll to the end of the text.", "Le bouton d'acceptation s'active lorsque vous faites défiler le texte jusqu'à la fin.", "يُفعَّل زر الموافقة عند التمرير حتى نهاية النص."],
+    "Okudum, Kabul Ediyorum": ["I Have Read and Accept", "J'ai lu et j'accepte", "قرأت وأوافق"],
+    "Vazgeç": ["Cancel", "Annuler", "إلغاء"],
+    "Vazgeç ve Çıkış Yap": ["Cancel and Log Out", "Annuler et se déconnecter", "إلغاء وتسجيل الخروج"],
+    "Sözleşme metni yüklenemedi. Sayfayı yenileyip tekrar deneyin.": ["The agreement text could not be loaded. Refresh the page and try again.", "Le texte du contrat n'a pas pu être chargé. Actualisez la page et réessayez.", "تعذر تحميل نص العقد. حدّث الصفحة وحاول مرة أخرى."],
+    "Onay kaydedilemedi. Sayfayı yenileyip tekrar deneyin.": ["Your acceptance could not be saved. Refresh the page and try again.", "Votre acceptation n'a pas pu être enregistrée. Actualisez la page et réessayez.", "تعذر حفظ موافقتك. حدّث الصفحة وحاول مرة أخرى."],
+    "Onay kaydedilemedi: {m}": ["Acceptance could not be saved: {m}", "Impossible d'enregistrer l'acceptation : {m}", "تعذر حفظ الموافقة: {m}"],
+    "Üyelik Sözleşmesi ve Satış Koşulları'nı okudum, kabul ediyorum.": ["I have read and accept the Membership Agreement and Sales Terms.", "J'ai lu et j'accepte le contrat d'adhésion et les conditions de vente.", "قرأت اتفاقية العضوية وشروط البيع وأوافق عليها."],
+    "Devam etmek için üyelik sözleşmesini okuyup onaylayın.": ["Please read and accept the membership agreement to continue.", "Veuillez lire et accepter le contrat d'adhésion pour continuer.", "يرجى قراءة اتفاقية العضوية والموافقة عليها للمتابعة."],
+    "Satıcı İlan Kuralları ve Satıcı Aracılık Sözleşmesi'ni okudum, kabul ediyorum.": ["I have read and accept the Seller Listing Rules and the Seller Brokerage Agreement.", "J'ai lu et j'accepte les règles d'annonce vendeur et le contrat de courtage vendeur.", "قرأت قواعد إعلانات البائع واتفاقية الوساطة وأوافق عليهما."],
+    "Üyelik ticari kullanım içindir; tüketici işlemi değildir ve cayma hakkı uygulanmaz.": ["Membership is for commercial use; it is not a consumer transaction and there is no right of withdrawal.", "L'adhésion est réservée à un usage commercial ; ce n'est pas un contrat de consommation et il n'y a pas de droit de rétractation.", "العضوية للاستخدام التجاري؛ وليست معاملة استهلاكية ولا يسري حق العدول."],
+    "Fiyatlar ABD Doları cinsindendir ve KDV hariçtir. Sipariş yazılı onayımızla kesinleşir ve bağlayıcı olur.": ["Prices are in US dollars excluding VAT. An order becomes final and binding with our written confirmation.", "Les prix sont en dollars US hors TVA. La commande devient ferme et contraignante après notre confirmation écrite.", "الأسعار بالدولار الأمريكي دون ضريبة القيمة المضافة. يصبح الطلب نهائياً وملزماً بتأكيدنا الكتابي."],
+    "Aksi yazılı kararlaştırılmadıkça teslim depoda yapılır; yükleme ve nakliye alıcıya aittir.": ["Unless otherwise agreed in writing, delivery is at the warehouse; loading and transport are the buyer's responsibility.", "Sauf accord écrit contraire, la livraison a lieu à l'entrepôt ; le chargement et le transport sont à la charge de l'acheteur.", "ما لم يُتفق كتابياً على غير ذلك، يكون التسليم في المستودع، والتحميل والنقل على المشتري."],
+    "Ödeme yapılmadan teslimat yapılmaz.": ["No delivery is made before payment.", "Aucune livraison avant paiement.", "لا يتم التسليم قبل الدفع."],
+    "Fiyat ve stok bilgileri üçüncü kişilerle paylaşılamaz.": ["Price and stock information may not be shared with third parties.", "Les informations de prix et de stock ne peuvent pas être communiquées à des tiers.", "لا يجوز مشاركة معلومات الأسعار والمخزون مع أطراف ثالثة."],
+    "Hafta içi 08:00–17:00 arasında yayındaki ilanınızı kendiniz kaldıramaz, fiyatını değiştiremezsiniz.": ["On weekdays between 08:00 and 17:00 you cannot remove your published listing or change its price yourself.", "En semaine, de 08h00 à 17h00, vous ne pouvez ni retirer votre annonce publiée ni modifier son prix vous-même.", "في أيام العمل بين 08:00 و17:00 لا يمكنك بنفسك إزالة إعلانك المنشور أو تغيير سعره."],
+    "Onaylanan siparişten haklı sebep olmadan dönerseniz sipariş bedelinin %7'si tutarında cezai şart uygulanır.": ["If you withdraw from a confirmed order without just cause, a penalty of 7% of the order value applies.", "Si vous vous rétractez d'une commande confirmée sans motif légitime, une pénalité de 7 % du montant de la commande s'applique.", "إذا تراجعت عن طلب مؤكد دون سبب مشروع، يُطبق شرط جزائي بنسبة 7% من قيمة الطلب."],
+    "İlandaki mülkiyet, miktar, kalite ve ambalaj bilgilerinin doğruluğundan siz sorumlusunuz.": ["You are responsible for the accuracy of ownership, quantity, quality and packaging information in the listing.", "Vous êtes responsable de l'exactitude des informations de propriété, quantité, qualité et emballage de l'annonce.", "أنت مسؤول عن صحة معلومات الملكية والكمية والجودة والتغليف في الإعلان."],
+    "Alıcıya gösterilen fiyat sizin fiyatınızdan farklı olabilir; aradaki fark aracılık bedelimizdir.": ["The price shown to the buyer may differ from yours; the difference is our brokerage fee.", "Le prix affiché à l'acheteur peut différer du vôtre ; la différence constitue notre commission d'intermédiation.", "قد يختلف السعر المعروض للمشتري عن سعرك؛ والفرق هو أجر الوساطة."],
     // ---- Üst menü / ortak
     'Ürünler': ['Products', 'Produits', 'المنتجات'],
     'Neden Biz': ['Why Us', 'Pourquoi nous', 'لماذا نحن'],
@@ -419,6 +444,7 @@
     if (lang === 'tr' || !n.nodeValue) return;
     const p = n.parentNode && n.parentNode.nodeName;
     if (p === 'SCRIPT' || p === 'STYLE') return;
+    if (n.parentElement && n.parentElement.closest('[data-cevirme]')) return;   // sözleşme metni Türkçe kalır
     const k = norm(n.nodeValue);
     const e = k && D[k];
     if (e && e[IDX[lang]]) {
