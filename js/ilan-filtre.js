@@ -17,7 +17,8 @@
   // açılır liste süzgeçleri: durum anahtarı -> ilandaki değer
   const SECIM = {
     grup: l => l.material, marka: l => l.brand, kullanim: l => (l.attrs || {}).KULLANIM, sehir: l => l.city, kat: l => l.category,
-    stok: l => bitti(l) ? null : (l.availability || 'ready')
+    stok: l => bitti(l) ? null : (l.availability || 'ready'),
+    satis: l => l.sale_type || 'domestic'
   };
   // sayı süzgeçleri: [ilandaki değer, alt mı üst mü]
   const SINIR = {
@@ -26,7 +27,7 @@
     miktar: [ton, 'alt'], fiyat: [fiyat, 'ust']
   };
 
-  const metin = l => sade([l.title, l.brand, l.product_code, l.material, (l.attrs || {}).KULLANIM, l.city, l.category, l.description].join(' '));
+  const metin = l => sade([l.title, l.brand, l.product_code, l.material, (l.attrs || {}).KULLANIM, l.city, l.category, l.description, l.sale_type === 'bonded' ? 'antrepo devir' : l.sale_type === 'port' ? 'liman teslim' : ''].join(' '));
 
   // haric: sayım yapılırken kendi süzgeci uygulanmaz
   function uyar(l, s, haric) {

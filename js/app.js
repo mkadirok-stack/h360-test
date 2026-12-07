@@ -11,6 +11,15 @@
   // Ambalaj türü: ilan/sipariş 'bigbag' ise metindeki palet sözcüğü (her dilde) Big Bag olur; palet ise metne dokunulmaz
   const AMB_RE = /pallets?|palettes?|palet(?:ler)?|паллет[а-яё]*|المنصات|المنصة|منصات|منصة/giu;
   const ambSwap = (s, l) => (l && l.pack_type === 'bigbag') ? String(s).replace(AMB_RE, m => { const bb = tt('Big Bag'); return m[0] === m[0].toLocaleLowerCase() ? bb.toLocaleLowerCase('tr') : bb; }) : s;
+  // Antrepo devir ve liman teslim: millileştirilmemiş mal; KDV satırı yerine "Vergiler Hariç" yazılır
+  const antrepo = l => !!l && (l.sale_type === 'bonded' || l.sale_type === 'port');
+  const teslimAdi = l => tt(l && l.sale_type === 'port' ? 'Liman Teslim' : 'Antrepo Devir');
+  const vergiEki = (l, birim) => antrepo(l) ? '/ ' + birim + ' · ' + teslimAdi(l) + ', ' + tt('Vergiler Hariç') : tt('/ {u} + %{v} KDV', { u: birim, v: Number(l.vat_pct ?? 20) });
+  const antrepoChip = l => antrepo(l) ? '<span class="chip chip-antrepo">' + teslimAdi(l) + '</span>' : '';
+  const antrepoNotu = l => tt(l && l.sale_type === 'port' ? 'Ürün millileştirilmemiştir ve limanda teslim edilir. Fiyata KDV, gümrük vergisi, ilave gümrük vergisi, varsa damping/korunma önlemi, liman, ardiye ve gümrükleme masrafları dahil değildir. Millileştirme işlemleri ve bu masraflar alıcıya aittir.' : 'Ürün millileştirilmemiştir ve antrepoda devredilir. Fiyata KDV, gümrük vergisi, ilave gümrük vergisi, varsa damping/korunma önlemi, ardiye, devir ve gümrükleme masrafları dahil değildir. Millileştirme işlemleri ve bu masraflar alıcıya aittir.');
+  const yerEtiketi = l => tt(!antrepo(l) ? 'Depo Teslim' : l.sale_type === 'port' ? 'Liman Yeri' : 'Antrepo Yeri');
+  // Satıcının belirlediği asgari sipariş (palet / Big Bag adedi); kalan stok daha azsa kalan kadar
+  const minPalet = l => Math.max(1, Math.min(Number(l && l.min_pallets) || 1, Math.floor(Number(l && l.quantity) / (Number(l && l.pallet_qty) || 1)) || 1));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Fiyatlar USD. TL karşılığı TCMB döviz satış kuruyla hesaplanır.
   const money = n => (n === null || n === undefined || n === '') ? '' :
@@ -173,7 +182,7 @@
   const soldOut = l => !!l && l.quantity !== null && l.quantity !== undefined && Number(l.quantity) <= 0;
   const stock = l => soldOut(l) ? { soldout: true, incoming: false, cls: 'chip-out', label: tt('STOK BİTTİ') }
     : (l && l.availability === 'incoming' && l.expected_date)
-    ?{ incoming: true, cls: 'chip-warn', label: tt('Bağlantılı: {d} tarihinde stoğa girer', { d: new Date(l.expected_date + 'T00:00:00').toLocaleDateString(L) }) }
+    ?{ incoming: true, cls: 'chip-warn', label: tt(l.sale_type === 'port' ? 'Varış Tarihi: {d}' : 'Bağlantılı: {d} tarihinde stoğa girer', { d: new Date(l.expected_date + 'T00:00:00').toLocaleDateString(L) }) }
     : { incoming: false, cls: 'chip-ok', label: tt('Hazır Stok') };
   // Favoriler (yalnızca giriş yapmış üyeler; RLS ile herkes kendi satırlarını görür)
   // Fiyat gizli dönemde (hafta sonu + her gün 17:00-08:00) sunucu fiyat alanlarını boş döndürür.
@@ -198,5 +207,5 @@
     if (error) return null; favs.add(l.id); return true;
   }
   const favBtn = (l, on) => '<button type="button" class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + l.id + '" aria-pressed="' + !!on + '" title="' + tt(on ? 'Favorilerden çıkar' : 'Favorilere ekle') + '">' + (on ? '★' : '☆') + '</button>';
-  window.H = { sb, cfg, gate, sozlesmeYukle, esc, cap, etiket, ambSwap, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
+  window.H = { minPalet, teslimAdi, antrepo, vergiEki, antrepoChip, antrepoNotu, yerEtiketi, sb, cfg, gate, sozlesmeYukle, esc, cap, etiket, ambSwap, money, tl, waLink, dateTR, getProfile, init, stock, loadFavs, toggleFav, favBtn, effPrice, fiyatYok, fiyatNotu, fx: null };
 })();
