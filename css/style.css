@@ -447,8 +447,20 @@ fieldset.tiers legend{font-weight:600;font-size:.92rem;padding:0 6px}
 .sz-dugmeler .sz-kabul:disabled{opacity:.45;cursor:not-allowed}
 .gate label.sz-tek{justify-content:center;text-align:start;margin:0 0 14px}
 
+/* İlan listesi: teslim şekli sekmeleri */
+.teslim-sekme{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--alt);border:1px solid var(--line);border-radius:var(--radius);padding:6px;max-width:760px}
+.tsekme{font:inherit;font-weight:700;cursor:pointer;border:0;border-bottom:3px solid transparent;background:#fff;color:var(--navy);border-radius:8px;padding:10px 8px;line-height:1.25}
+.tsekme small{color:var(--muted);font-weight:600}
+.tsekme.t-domestic{border-bottom-color:#1e6b43}.tsekme.t-bonded{border-bottom-color:#7a3e00}.tsekme.t-port{border-bottom-color:#0a5c8c}
+.tsekme.on{background:var(--navy);color:#fff}.tsekme.on small{color:#fff}
+.tsekme.on.t-domestic{background:#1e6b43}.tsekme.on.t-bonded{background:#7a3e00}.tsekme.on.t-port{background:#0a5c8c}
+.teslim-not{margin:0;font-weight:600}
+@media(max-width:560px){.teslim-sekme{grid-template-columns:1fr 1fr}.tsekme{font-size:.92rem}}
+
 /* Antrepo devir */
 .chip-antrepo { background: #7a3e00; border-color: #7a3e00; color: #fff; font-weight: 700; }
+.chip-liman { background: #0a5c8c; border-color: #0a5c8c; }
+.chip-milli { background: #1e6b43; border-color: #1e6b43; color: #fff; font-weight: 700; }
 .antrepo-not { border: 1px solid #d9a05b; border-left-width: 4px; background: #fff6e9; color: #4a2c05; border-radius: 6px; padding: 10px 12px; }
 /* ilan formu: eksik ya da hatalı alan */
 .form input.hatali,.form select.hatali,.form textarea.hatali{border:2px solid #c0392b;background:#fdf1ef}
