@@ -446,3 +446,7 @@ fieldset.tiers legend{font-weight:600;font-size:.92rem;padding:0 6px}
 .sz-dugmeler .sz-vazgec:hover{background:var(--alt)}
 .sz-dugmeler .sz-kabul:disabled{opacity:.45;cursor:not-allowed}
 .gate label.sz-tek{justify-content:center;text-align:start;margin:0 0 14px}
+
+/* Antrepo devir */
+.chip-antrepo { background: #7a3e00; border-color: #7a3e00; color: #fff; font-weight: 700; }
+.antrepo-not { border: 1px solid #d9a05b; border-left-width: 4px; background: #fff6e9; color: #4a2c05; border-radius: 6px; padding: 10px 12px; }
