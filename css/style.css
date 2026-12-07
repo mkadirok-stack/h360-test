@@ -450,3 +450,7 @@ fieldset.tiers legend{font-weight:600;font-size:.92rem;padding:0 6px}
 /* Antrepo devir */
 .chip-antrepo { background: #7a3e00; border-color: #7a3e00; color: #fff; font-weight: 700; }
 .antrepo-not { border: 1px solid #d9a05b; border-left-width: 4px; background: #fff6e9; color: #4a2c05; border-radius: 6px; padding: 10px 12px; }
+/* ilan formu: eksik ya da hatalı alan */
+.form input.hatali,.form select.hatali,.form textarea.hatali{border:2px solid #c0392b;background:#fdf1ef}
+.alan-hata{display:block;color:#c0392b;font-weight:600;font-size:.9rem}
+.yildiz{color:#c0392b;margin-left:3px}
