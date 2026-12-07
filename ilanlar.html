@@ -35,6 +35,8 @@
       </form>
     </details>
     <div class="fbar">
+      <div id="teslim" class="teslim-sekme" role="group" aria-label="Teslim Şekli"></div>
+      <p id="teslim-not" class="antrepo-not teslim-not" hidden>Fiyatlar vergiler hariçtir.</p>
       <div id="gruplar" class="gruplar" role="group" aria-label="Ürün grubu"></div>
       <div class="fust">
         <input id="q" type="search" placeholder="Ara: ürün, marka, kod, şehir..." aria-label="Ara">
@@ -53,7 +55,6 @@
         <label>Kullanım Alanı<select data-f="kullanim"><option value="">Tüm kullanım alanları</option></select></label>
         <label>Şehir<select data-f="sehir"><option value="">Tüm şehirler</option></select></label>
         <label>Stok Durumu<select data-f="stok"><option value="">Tüm stok durumları</option></select></label>
-        <label>Teslim Şekli<select data-f="satis"><option value="">Tüm teslim şekilleri</option></select></label>
         <label>Kategori<select data-f="kat"><option value="">Tüm kategoriler</option></select></label>
         <fieldset><legend>MFI</legend><input data-f="mfi1" type="number" step="any" min="0" placeholder="En az" aria-label="MFI en az"><input data-f="mfi2" type="number" step="any" min="0" placeholder="En çok" aria-label="MFI en çok"></fieldset>
         <fieldset><legend>Yoğunluk</legend><input data-f="yog1" type="number" step="any" min="0" placeholder="En az" aria-label="Yoğunluk en az"><input data-f="yog2" type="number" step="any" min="0" placeholder="En çok" aria-label="Yoğunluk en çok"></fieldset>
@@ -103,9 +104,10 @@
   const gruplar = $('#gruplar'), sira = $('#sira'), panel = $('#fpanel'), adet = $('#adet'), secili = $('#secili'), fac = $('#fac');
   const alan = k => panel.querySelector('[data-f="' + k + '"]');
   const STOK = { ready: 'Hazır Stok', incoming: 'Bağlantılı' };
-  const SATIS = { domestic: 'Milli (Yurt İçi Teslim)', bonded: 'Antrepo Devir', port: 'Liman Teslim' };
-  const antrepoVar = data.some(H.antrepo);
-  const secimler = F.SECIM.filter(k => k !== 'grup');
+  // teslim şekli ve ürün grubu açılır liste değil, üstteki düğmelerdir
+  const SATIS = { domestic: 'Milli', bonded: 'Antrepo Devir', port: 'Liman Teslim' };
+  const teslim = $('#teslim'), teslimNot = $('#teslim-not');
+  const secimler = F.SECIM.filter(k => k !== 'grup' && k !== 'satis');
   [...new Set(data.map(l => l.material).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr')).forEach(v => document.getElementById('talepmat').insertAdjacentHTML('beforeend', '<option value="' + esc(v) + '"></option>'));
   if (!data.some(l => F.fiyat(l) !== null)) document.querySelectorAll('[data-fiyat]').forEach(e => { e.hidden = true; e.disabled = true; });
 
@@ -113,6 +115,7 @@
   const durum = {};
   const adres = new URLSearchParams(location.search);
   ['q', 'sira', ...F.SECIM, ...F.SINIR].forEach(k => { const v = adres.get(k); if (v) durum[k] = v; });
+  if (durum.satis && !['domestic', 'bonded', 'port'].includes(durum.satis)) delete durum.satis;
   q.value = durum.q || ''; sira.value = durum.sira || '';
   F.SINIR.forEach(k => { alan(k).value = durum[k] || ''; });
   function adresYaz() {
@@ -126,20 +129,23 @@
     adresYaz(); render();
   }
   function temizle() { Object.keys(durum).filter(k => k !== 'sira').forEach(k => delete durum[k]); q.value = ''; F.SINIR.forEach(k => { alan(k).value = ''; }); adresYaz(); render(); }
-  const ad = (k, v) => k === 'stok' ? t(STOK[v] || v) : k === 'satis' ? t(SATIS[v] || v) : k === 'kullanim' ? t(v) : v;
+  const ad = (k, v) => k === 'stok' ? t(STOK[v] || v) : k === 'kullanim' ? t(v) : v;
 
   function kontroller() {
     const g = F.secenekler(data, durum, 'grup'), tumu = F.filtrele(data, Object.assign({}, durum, { grup: '' })).length;
     const dugme = (v, etiket, n) => '<button type="button" class="grup' + ((durum.grup || '') === v ? ' on' : '') + '" aria-pressed="' + ((durum.grup || '') === v) + '" data-grup="' + esc(v) + '">' + esc(etiket) + ' <small>' + n + '</small></button>';
     gruplar.innerHTML = dugme('', t('Tümü'), tumu) + g.map(x => dugme(x[0], x[0], x[1])).join('');
+    const ts = new Map(F.secenekler(data, durum, 'satis')), tn = F.filtrele(data, Object.assign({}, durum, { satis: '' })).length;
+    teslim.innerHTML = [['', 'Tümü', tn]].concat(Object.keys(SATIS).map(v => [v, SATIS[v], ts.get(v) || 0])).map(([v, etiket, n]) => '<button type="button" class="tsekme' + (v ? ' t-' + v : '') + ((durum.satis || '') === v ? ' on' : '') + '" aria-pressed="' + ((durum.satis || '') === v) + '" data-satis="' + v + '">' + esc(t(etiket)) + ' <small>' + n + '</small></button>').join('');
+    teslimNot.hidden = durum.satis !== 'bonded' && durum.satis !== 'port';
     secimler.forEach(k => {
       const s = alan(k), sec = F.secenekler(data, durum, k);
       while (s.options.length > 1) s.remove(1);
       sec.forEach(([v, n]) => s.add(new Option(ad(k, v) + ' (' + n + ')', v)));
       s.value = durum[k] || '';
-      s.parentElement.hidden = !sec.length || (k === 'satis' && !antrepoVar && !durum.satis);
+      s.parentElement.hidden = !sec.length;
     });
-    const ETIKET = { grup: 'Ürün grubu', marka: 'Marka', kullanim: 'Kullanım alanı', sehir: 'Şehir', kat: 'Kategori', stok: 'Stok durumu', satis: 'Teslim şekli', mfi1: 'MFI en az', mfi2: 'MFI en çok', yog1: 'Yoğunluk en az', yog2: 'Yoğunluk en çok', miktar: 'En az miktar (ton)', fiyat: 'En yüksek fiyat (USD/ton)', q: 'Ara' };
+    const ETIKET = { grup: 'Ürün grubu', marka: 'Marka', kullanim: 'Kullanım alanı', sehir: 'Şehir', kat: 'Kategori', stok: 'Stok durumu', mfi1: 'MFI en az', mfi2: 'MFI en çok', yog1: 'Yoğunluk en az', yog2: 'Yoğunluk en çok', miktar: 'En az miktar (ton)', fiyat: 'En yüksek fiyat (USD/ton)', q: 'Ara' };
     const aktif = Object.keys(durum).filter(k => ETIKET[k]);
     secili.innerHTML = aktif.map(k => '<button type="button" class="chip" data-sil="' + k + '" title="' + esc(t('Kaldır')) + '">' + esc(t(ETIKET[k])) + ': <b>' + esc(ad(k, durum[k])) + '</b> ✕</button>').join('') +
       (aktif.length ? '<button type="button" class="temizle" data-temizle>' + esc(t('Filtreleri temizle')) + '</button>' : '');
@@ -154,10 +160,10 @@
     const parts = Object.keys(a).filter(k => defMap[k] && defMap[k].show_in_list && a[k] !== '' && a[k] !== null)
       .map(k => '<span class="chip">' + esc(H.etiket(defMap[k].label)) + ': <b>' + esc(a[k]) + '</b>' + (defMap[k].unit ? ' ' + esc(defMap[k].unit) : '') + '</span>');
     const sk = H.stock(l);
-    if (H.antrepo(l)) parts.push(H.antrepoChip(l));
     parts.unshift('<span class="chip ' + sk.cls + '">' + esc(sk.label) + '</span>');
     const pq = Number(l.pallet_qty || 1);
     parts.unshift('<span class="chip">' + H.ambSwap(t('Min. Sipariş: {n} Palet ({q} {u})', { n: H.minPalet(l), q: (H.minPalet(l) * Number(l.pallet_kg || 1000)).toLocaleString('tr-TR'), u: 'kg' }), l) + '</span>');
+    parts.unshift(H.antrepoChip(l) || '<span class="chip chip-milli">' + esc(t('Milli')) + '</span>');
     if ((l.price_tiers_public || []).length) parts.push('<span class="chip chip-hi">' + H.ambSwap(t('Palet bazlı fiyat'), l) + '</span>');
     return '<p class="chips">' + parts.join('') + '</p>';
   }
@@ -213,6 +219,7 @@
   sira.addEventListener('change', () => ata('sira', sira.value));
   panel.addEventListener('input', e => { const k = e.target.dataset.f; if (F.SINIR.includes(k)) ata(k, e.target.value); });
   panel.addEventListener('change', e => { const k = e.target.dataset.f; if (secimler.includes(k)) ata(k, e.target.value); });
+  teslim.addEventListener('click', e => { const b = e.target.closest('[data-satis]'); if (b) ata('satis', b.dataset.satis); });
   gruplar.addEventListener('click', e => { const b = e.target.closest('[data-grup]'); if (b) ata('grup', b.dataset.grup); });
   secili.addEventListener('click', e => { const b = e.target.closest('[data-sil]'); if (b) ata(b.dataset.sil, ''); else if (e.target.closest('[data-temizle]')) temizle(); });
   fac.addEventListener('click', () => fac.setAttribute('aria-expanded', panel.classList.toggle('acik')));
