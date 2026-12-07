@@ -43,9 +43,12 @@
     const r = await sb.rpc('order_payment_info', { p_id: o.id });
     if (r.error) return '<p class="form-note err">' + esc(r.error.message) + '</p>';
     const p = r.data, fx = H.fx && H.fx.usd_sell;
+    // iban TL hesabıdır; döviz hesapları doluysa ayrı satır olur
+    const dovizli = [['IBAN (USD)', p.iban_usd], ['IBAN (EUR)', p.iban_eur]].filter(x => (x[1] || '').trim());
+    const ibanlar = [[dovizli.length ? 'IBAN (TL)' : 'IBAN', p.iban || '']].concat(dovizli);
     return '<div class="pricebox"><h4>Ödeme Bilgileri (Havale / EFT)</h4><dl class="facts">' +
       '<div><dt>Banka</dt><dd>' + esc(p.bank || '') + '</dd></div>' +
-      '<div><dt>IBAN</dt><dd><b>' + esc(p.iban || '') + '</b></dd></div>' +
+      ibanlar.map(x => '<div><dt>' + x[0] + '</dt><dd><b>' + esc(x[1]) + '</b></dd></div>').join('') +
       '<div><dt>Hesap Sahibi</dt><dd>' + esc(p.account_name || '') + '</dd></div>' +
       '<div><dt>Tutar</dt><dd><b>' + money(p.total) + '</b> ' + vergi + (fx ? '<br><small>' + H.tl(p.total, fx) + ' — bilgi amaçlı; faturalandırma fatura tarihindeki TCMB döviz satış kuru ile yapılır</small>' : '') + '</dd></div>' +
       '<div><dt>Açıklama</dt><dd><b>' + esc(p.proforma_no) + '</b> yazınız</dd></div></dl>' +
