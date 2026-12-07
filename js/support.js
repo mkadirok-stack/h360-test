@@ -57,7 +57,7 @@
     box.classList.add('open');
     let body = table(rows.cur, _t('Bugün geçerli · {d} ilanı', { d: dt(rows.cur.rate_date) }));
     if (rows.next) body += table(rows.next, _t('Sonraki iş günü · {d} ilanı', { d: dt(rows.next.rate_date) }));
-    box.innerHTML = head + '<div class="fx-body">' + body + '<div class="fx-note">Kaynak: T.C. Merkez Bankası (döviz alış/satış). Fiyatlar + KDV. Faturalandırmada döviz satış kuru esas alınır.</div></div>';
+    box.innerHTML = head + '<div class="fx-body">' + body + '<div class="fx-note">Kaynak: T.C. Merkez Bankası (döviz alış/satış). Milli teslimde fiyatlar + KDV, antrepo ve liman tesliminde vergiler hariçtir. Faturalandırmada döviz satış kuru esas alınır.</div></div>';
     bind();
   }
   function bind() {

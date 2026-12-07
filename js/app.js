@@ -15,7 +15,7 @@
   const antrepo = l => !!l && (l.sale_type === 'bonded' || l.sale_type === 'port');
   const teslimAdi = l => tt(l && l.sale_type === 'port' ? 'Liman Teslim' : 'Antrepo Devir');
   const vergiEki = (l, birim) => antrepo(l) ? '/ ' + birim + ' · ' + teslimAdi(l) + ', ' + tt('Vergiler Hariç') : tt('/ {u} + %{v} KDV', { u: birim, v: Number(l.vat_pct ?? 20) });
-  const antrepoChip = l => antrepo(l) ? '<span class="chip chip-antrepo">' + teslimAdi(l) + '</span>' : '';
+  const antrepoChip = l => antrepo(l) ? '<span class="chip chip-antrepo' + (l.sale_type === 'port' ? ' chip-liman' : '') + '">' + teslimAdi(l) + '</span>' : '';
   const antrepoNotu = l => tt(l && l.sale_type === 'port' ? 'Ürün millileştirilmemiştir ve limanda teslim edilir. Fiyata KDV, gümrük vergisi, ilave gümrük vergisi, varsa damping/korunma önlemi, liman, ardiye ve gümrükleme masrafları dahil değildir. Millileştirme işlemleri ve bu masraflar alıcıya aittir.' : 'Ürün millileştirilmemiştir ve antrepoda devredilir. Fiyata KDV, gümrük vergisi, ilave gümrük vergisi, varsa damping/korunma önlemi, ardiye, devir ve gümrükleme masrafları dahil değildir. Millileştirme işlemleri ve bu masraflar alıcıya aittir.');
   const yerEtiketi = l => tt(!antrepo(l) ? 'Depo Teslim' : l.sale_type === 'port' ? 'Liman Yeri' : 'Antrepo Yeri');
   // Satıcının belirlediği asgari sipariş (palet / Big Bag adedi); kalan stok daha azsa kalan kadar

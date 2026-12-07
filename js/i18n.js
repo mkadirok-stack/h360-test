@@ -73,7 +73,7 @@
     'Döviz': ['Currency', 'Devise', 'العملة'],
     'Alış': ['Buy', 'Achat', 'شراء'],
     'Satış': ['Sell', 'Vente', 'بيع'],
-    'Kaynak: T.C. Merkez Bankası (döviz alış/satış). Fiyatlar + KDV. Faturalandırmada döviz satış kuru esas alınır.': ['Source: Central Bank of the Republic of Türkiye (FX buying/selling). Prices + VAT. Invoicing uses the selling rate.', 'Source : Banque centrale de la République de Turquie (change achat/vente). Prix + TVA. La facturation utilise le taux vendeur.', 'المصدر: البنك المركزي لجمهورية تركيا (شراء/بيع العملات). الأسعار + ضريبة القيمة المضافة. تعتمد الفوترة سعر البيع.'],
+    'Kaynak: T.C. Merkez Bankası (döviz alış/satış). Milli teslimde fiyatlar + KDV, antrepo ve liman tesliminde vergiler hariçtir. Faturalandırmada döviz satış kuru esas alınır.': ['Source: Central Bank of the Republic of Türkiye (FX buying/selling). Domestic delivery: prices + VAT; bonded and port delivery: duties and taxes excluded. Invoicing uses the selling rate.', 'Source : Banque centrale de la République de Turquie (change achat/vente). Livraison nationale : prix + TVA ; sous douane et au port : hors droits et taxes. La facturation utilise le taux vendeur.', 'المصدر: البنك المركزي لجمهورية تركيا (شراء/بيع العملات). التسليم المحلي: الأسعار + ضريبة القيمة المضافة؛ المستودع الجمركي والميناء: دون الرسوم والضرائب. تعتمد الفوترة سعر البيع.'],
     'Bu sayfayı görmek için giriş yapmanız gerekiyor.': ['You need to log in to view this page.', 'Vous devez vous connecter pour voir cette page.', 'يجب تسجيل الدخول لعرض هذه الصفحة.'],
     'Bu sayfaya erişim yetkiniz yok.': ['You do not have access to this page.', 'Vous n\'avez pas accès à cette page.', 'ليس لديك صلاحية الوصول إلى هذه الصفحة.'],
 
@@ -383,6 +383,8 @@
     'Teslim şekli': ['Delivery type', 'Type de livraison', 'نوع التسليم'],
     'Tüm teslim şekilleri': ['All delivery types', 'Tous les types de livraison', 'كل أنواع التسليم'],
     'Milli (Yurt İçi Teslim)': ['Customs cleared (domestic delivery)', 'Dédouané (livraison nationale)', 'مخلص جمركياً (تسليم محلي)'],
+    'Milli': ['Customs cleared', 'Dédouané', 'مخلص جمركياً'],
+    'Fiyatlar vergiler hariçtir.': ['Prices exclude duties and taxes.', 'Prix hors droits et taxes.', 'الأسعار لا تشمل الرسوم والضرائب.'],
     'Liman Teslim': ['Port delivery', 'Livraison au port', 'تسليم في الميناء'],
     'Liman Yeri': ['Port location', 'Lieu du port', 'موقع الميناء'],
     'Liman Yeri (Şehir)': ['Port location (city)', 'Lieu du port (ville)', 'موقع الميناء (المدينة)'],
