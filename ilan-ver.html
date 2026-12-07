@@ -37,10 +37,10 @@
     <!-- Listede yok: BÜYÜK HARFLE talep -->
     <form id="req-form" class="form" hidden novalidate>
       <p class="hint"><b>Aradığınız ürün listede yok.</b> Aşağıdaki bilgileri BÜYÜK HARFLE yazın. Talebiniz incelenip kataloğa eklenir.</p>
-      <label id="r-sector" hidden>Sektör Adı<input name="sector" autocomplete="off" class="caps"></label>
-      <label id="r-material" hidden>Ürün Grubu Adı<input name="material" autocomplete="off" class="caps" placeholder="HDPE"></label>
-      <label id="r-brand" hidden>Marka Adı<input name="brand" autocomplete="off" class="caps" placeholder="PETKİM"></label>
-      <label id="r-code">Ürün Kodu<input name="code" autocomplete="off" class="caps" placeholder="S464"></label>
+      <label id="r-sector" hidden><span class="et">Sektör Adı<b class="yildiz" aria-hidden="true">*</b></span><input name="sector" autocomplete="off" class="caps"></label>
+      <label id="r-material" hidden><span class="et">Ürün Grubu Adı<b class="yildiz" aria-hidden="true">*</b></span><input name="material" autocomplete="off" class="caps" placeholder="HDPE"></label>
+      <label id="r-brand" hidden><span class="et">Marka Adı<b class="yildiz" aria-hidden="true">*</b></span><input name="brand" autocomplete="off" class="caps" placeholder="PETKİM"></label>
+      <label id="r-code"><span class="et">Ürün Kodu<b class="yildiz" aria-hidden="true">*</b></span><input name="code" autocomplete="off" class="caps" placeholder="S464"></label>
       <label>Notunuz (İsteğe Bağlı)<textarea name="note" rows="2"></textarea></label>
       <button class="btn" type="submit">Talebi Gönder</button>
       <p class="form-note" id="req-note" role="status"></p>
@@ -48,29 +48,30 @@
 
     <!-- Katalogda var: ilan formu -->
     <form id="listing-form" class="form" hidden novalidate>
-      <label>İlan Başlığı<input name="title" required></label>
+      <p class="hint"><b class="yildiz">*</b> <span>işaretli alanlar zorunludur.</span></p>
+      <label><span class="et">İlan Başlığı<b class="yildiz" aria-hidden="true">*</b></span><input name="title" required></label>
       <div class="row">
         <label>Teslim Şekli<select name="sale_type" id="sale-sel"><option value="domestic">Milli (Yurt İçi Teslim)</option><option value="bonded">Antrepo Devir</option><option value="port">Liman Teslim</option></select></label>
       </div>
       <p class="antrepo-not" id="antrepo-not" hidden></p>
       <div id="attr-box" class="row"></div>
       <div class="row">
-        <label>Miktar<input name="quantity" type="number" min="0" step="any" required></label>
+        <label><span class="et">Miktar<b class="yildiz" aria-hidden="true">*</b></span><input name="quantity" type="number" min="0" step="any" required></label>
         <label>Birim
           <select name="unit"><option value="ton">ton</option><option value="kg">kg</option></select>
         </label>
       </div>
       <div class="row">
         <label>Ambalaj Türü<select name="pack_type" id="pack-sel"><option value="palet">Palet</option><option value="bigbag">Big Bag</option></select></label>
-        <label id="pallet-wrap">Palet Ağırlığı (kg)<select name="pallet_sel" id="pallet-sel"><option value="1375">1.375 kg</option><option value="1500">1.500 kg</option><option value="other">Diğer (kg yazın)</option></select></label>
-        <label id="pallet-other-wrap" hidden>Palet Ağırlığı (kg)<input name="pallet_qty" id="pallet-qty" type="number" min="100" max="5000" step="any" value="1375"></label>
-        <label id="bigbag-wrap" hidden>Big Bag Ağırlığı (kg)<input name="bigbag_kg" id="bigbag-kg" type="number" min="100" max="5000" step="any" placeholder="Örn: 800"></label>
-        <label><span data-amb>Asgari Sipariş (palet adedi)</span><input name="min_pallets" id="min-pal" type="number" min="1" step="1" value="1" required></label>
+        <label id="pallet-wrap"><span class="et">Palet Ağırlığı (kg)<b class="yildiz" aria-hidden="true">*</b></span><select name="pallet_sel" id="pallet-sel"><option value="1375">1.375 kg</option><option value="1500">1.500 kg</option><option value="other">Diğer (kg yazın)</option></select></label>
+        <label id="pallet-other-wrap" hidden><span class="et">Palet Ağırlığı (kg)<b class="yildiz" aria-hidden="true">*</b></span><input name="pallet_qty" id="pallet-qty" type="number" min="100" max="5000" step="any" value="1375"></label>
+        <label id="bigbag-wrap" hidden><span class="et">Big Bag Ağırlığı (kg)<b class="yildiz" aria-hidden="true">*</b></span><input name="bigbag_kg" id="bigbag-kg" type="number" min="100" max="5000" step="any" placeholder="Örn: 800"></label>
+        <label><span class="et"><span data-amb>Asgari Sipariş (palet adedi)</span><b class="yildiz" aria-hidden="true">*</b></span><input name="min_pallets" id="min-pal" type="number" min="1" step="1" value="1" required></label>
         <p class="hint" id="pallet-hint" style="align-self:end" data-amb>Asgari sipariş miktarını siz belirlersiniz.</p>
       </div>
       <div class="row">
-        <label id="avail-wrap">Stok Durumu<select name="availability" id="avail-sel" required><option value="">Seçiniz</option><option value="ready">Hazır Stok</option><option value="incoming">Bağlantılı (stoğa girecek)</option></select></label>
-        <label id="avail-date-wrap" hidden><span id="avail-date-lbl">Stoğa Giriş Tarihi</span><input name="expected_date" id="avail-date" type="date"></label>
+        <label id="avail-wrap"><span class="et">Stok Durumu<b class="yildiz" aria-hidden="true">*</b></span><select name="availability" id="avail-sel" required><option value="">Seçiniz</option><option value="ready">Hazır Stok</option><option value="incoming">Bağlantılı (stoğa girecek)</option></select></label>
+        <label id="avail-date-wrap" hidden><span class="et"><span id="avail-date-lbl">Stoğa Giriş Tarihi</span><b class="yildiz" aria-hidden="true">*</b></span><input name="expected_date" id="avail-date" type="date"></label>
       </div>
       <div class="row">
         <label>KDV oranı
@@ -81,8 +82,8 @@
         <p class="hint" id="vat-hint" style="align-self:end">Ürününüze uygulanan KDV oranını seçin. Fiyat KDV hariç girilir.</p>
       </div>
       <div class="row">
-        <label><span id="price-lbl">Birim Fiyatınız (USD / Birim, KDV Hariç)</span><input name="seller_price" type="number" min="0" step="any" required></label>
-        <label><span id="city-lbl">Bulunduğu Şehir (Depo Teslim)</span><select name="city" id="city-sel" required><option value="">Seçiniz</option></select></label>
+        <label><span class="et"><span id="price-lbl">Birim Fiyatınız (USD / Birim, KDV Hariç)</span><b class="yildiz" aria-hidden="true">*</b></span><input name="seller_price" type="number" min="0" step="any" required></label>
+        <label><span class="et"><span id="city-lbl">Bulunduğu Şehir (Depo Teslim)</span><b class="yildiz" aria-hidden="true">*</b></span><select name="city" id="city-sel" required><option value="">Seçiniz</option></select></label>
       </div>
       <fieldset class="tiers">
         <legend><span data-amb>Palet bazlı fiyat kademeleri</span> <small>İsteğe bağlı</small></legend>
@@ -92,7 +93,7 @@
         <div class="tier-row"><span data-amb>Palet ve üzeri</span><input type="number" min="2" step="1" data-tier="min" placeholder="24"><input type="number" min="0" step="any" data-tier="price" placeholder="USD"></div>
       </fieldset>
       <p class="hint" data-yurtici>Fiyatlar depo teslimdir (ürünün bulunduğu şehirde). Nakliye dahil fiyat talep edilirse alıcılar bizimle iletişime geçer.</p>
-      <label>Açıklama<textarea name="description" rows="4" required placeholder="Kalite, özellik, renk, ambalaj, teslim koşulları vb."></textarea></label>
+      <label>Açıklama <small>İsteğe bağlı</small><textarea name="description" rows="4" placeholder="Kalite, özellik, renk, ambalaj, teslim koşulları vb."></textarea></label>
       <label>TDS (teknik veri sayfası, PDF) <small>İsteğe bağlı</small><input type="file" name="tds" accept="application/pdf"></label>
       <p class="hint">Yüklemezseniz sistem, üreticinin sitesinden TDS'yi kendisi bulmaya çalışır.</p>
       <p class="hint" data-yurtici>Fiyatlar USD cinsindendir ve KDV hariç girilir. Sitede alıcılara gösterilecek fiyat ve ilanın yayın şekli Hammadde360 tarafından belirlenir. Faturalandırma TCMB döviz satış kuru esas alınarak yapılır.</p>
@@ -228,7 +229,7 @@
       f.dataset.pid = String(p.id);
       const sectorAttrs = attrs.filter(a => String(a.sector_id) === String(m.sector_id));
       $('attr-box').innerHTML = sectorAttrs.map(a => {
-        const label = '<span class="lt">' + esc(a.label) + '</span>' + (a.unit ? ' <small>(' + esc(a.unit) + ')</small>' : '') + (a.required ? ' *' : '');
+        const label = '<span class="et"><span class="lt">' + esc(a.label) + '</span>' + (a.unit ? ' <small>(' + esc(a.unit) + ')</small>' : '') + (a.required ? '<b class="yildiz" aria-hidden="true">*</b>' : '') + '</span>';
         let input;
         if (a.kind === 'select') input = '<select data-attr="' + esc(a.key) + '"' + (a.required ? ' data-req="1"' : '') + '><option value="">' + t('Seçiniz') + '</option>' + (a.options || []).map(o => '<option>' + esc(o) + '</option>').join('') + '</select>';
         else if (a.kind === 'number') input = '<input data-attr="' + esc(a.key) + '"' + (a.required ? ' data-req="1"' : '') + ' type="number" step="any" min="0">';
@@ -306,6 +307,33 @@
   });
   $('sel-code').addEventListener('change', e => { S.code = e.target.value; refresh(); });
 
+  // ---- Hatalı alan işaretleme: kırmızı çerçeve + altında nedeni; ilkine kaydırılır, düzeltince kalkar
+  const isaretKaldir = el => {
+    if (!el.classList.contains('hatali')) return;
+    el.classList.remove('hatali'); el.removeAttribute('aria-invalid');
+    if (el.hataYazisi) { el.hataYazisi.remove(); el.hataYazisi = null; }
+  };
+  const isaretle = (frm, hatalar, notEl) => {
+    frm.querySelectorAll('.hatali').forEach(isaretKaldir);
+    hatalar.forEach(([el, m]) => {
+      if (el.classList.contains('hatali')) return;
+      el.classList.add('hatali'); el.setAttribute('aria-invalid', 'true');
+      const y = document.createElement('small'); y.className = 'alan-hata'; y.textContent = m; el.hataYazisi = y;
+      const satir = el.closest('.tier-row');
+      if (satir) satir.insertAdjacentElement('afterend', y); else el.insertAdjacentElement('afterend', y);
+    });
+    if (!hatalar.length) return false;
+    say(notEl, t('{n} alanda eksik ya da hata var. Kırmızı işaretli alanları düzeltin.', { n: frm.querySelectorAll('.hatali').length }), 'err');
+    const ilk = frm.querySelector('.hatali');
+    ilk.scrollIntoView({ block: 'center', behavior: 'smooth' }); ilk.focus({ preventScroll: true });
+    return true;
+  };
+  ['listing-form', 'req-form'].forEach(id => ['input', 'change'].forEach(olay => $(id).addEventListener(olay, e => {
+    isaretKaldir(e.target);
+    const n = $(id).querySelector('.form-note');
+    if (n.classList.contains('err') && n.dataset.alan && !$(id).querySelector('.hatali')) { n.textContent = ''; delete n.dataset.alan; }
+  })));
+
   // ---- BÜYÜK HARF zorunluluğu (Türkçe İ/I kurallarıyla)
   document.querySelectorAll('input.caps').forEach(inp => inp.addEventListener('input', () => {
     const pos = inp.selectionStart; inp.value = up(inp.value); try { inp.setSelectionRange(pos, pos); } catch (e) {}
@@ -324,8 +352,9 @@
       p_brand_id: S.brand && S.brand !== NEW ? Number(S.brand) : null, p_brand_text: lv >= 0 && lv <= 2 ? txt('brand') : null,
       p_code_text: txt('code'), p_note: (f.note.value || '').trim() || null
     };
-    const eksik = (lv === 0 && !body.p_sector_text) || (lv <= 1 && !body.p_material_text) || (lv <= 2 && !body.p_brand_text) || !body.p_code_text;
-    if (eksik) return say(rnote, t('Lütfen tüm alanları BÜYÜK HARFLE doldurun.'), 'err');
+    const eksikler = [[lv === 0 && !body.p_sector_text, f.sector], [lv <= 1 && !body.p_material_text, f.material], [lv <= 2 && !body.p_brand_text, f.brand], [!body.p_code_text, f.code]]
+      .filter(x => x[0]).map(x => [x[1], t('Bu alan zorunludur.')]);
+    if (isaretle(rf, eksikler, rnote)) { rnote.dataset.alan = '1'; return; }
     const btn = rf.querySelector('button[type=submit]'); btn.disabled = true; say(rnote, t('Gönderiliyor...'));
     const { error } = await sb.rpc('submit_catalog_request', body);
     btn.disabled = false;
@@ -340,34 +369,52 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
-    const eksikAlan = [...form.querySelectorAll('[data-req]')].some(el => el.value === '');
-    if (!f.title.trim() || !f.quantity || !palletKg() || !f.seller_price || !f.city || !(f.description || '').trim() || eksikAlan) return say(note, t('Tüm alanlar zorunludur (TDS hariç).'), 'err');
-    const a = {};
-    form.querySelectorAll('[data-attr]').forEach(el => { if (el.value !== '') a[el.dataset.attr] = el.type === 'number' ? Number(el.value) : el.value; });
+    const el = form.elements, hatalar = [];
+    const yaz = (alan, m) => hatalar.push([alan, ambTxt(m)]);
+    const bos = alan => alan.validity && alan.validity.badInput ? t('Geçerli bir sayı girin.') : t(alan.tagName === 'SELECT' ? 'Seçim yapın.' : 'Bu alan zorunludur.');
+    const gerekli = alan => { if (String(alan.value).trim() === '') { yaz(alan, bos(alan)); return false; } return true; };
+    const pozitif = alan => { if (!gerekli(alan)) return false; if (!(Number(alan.value) > 0)) { yaz(alan, t('Sıfırdan büyük bir sayı girin.')); return false; } return true; };
+
+    gerekli(el.title);
+    form.querySelectorAll('[data-req]').forEach(gerekli);
+    const miktarTamam = pozitif(el.quantity);
+    const toplamKg = Number(f.quantity) * (f.unit === 'ton' ? 1000 : 1);
+    const agirlik = isBB() ? el.bigbag_kg : (el.pallet_sel.value === 'other' ? el.pallet_qty : el.pallet_sel);
+    const pkg = palletKg();
+    let agirlikTamam = false;
+    if (gerekli(agirlik)) {
+      if (!(pkg >= 100 && pkg <= 5000)) yaz(agirlik, t('Palet ağırlığı 100 ile 5000 kg arasında olmalıdır.'));
+      else if (miktarTamam && pkg > toplamKg) yaz(el.quantity, t('Toplam miktar en az 1 palet olmalıdır.'));
+      else agirlikTamam = true;
+    }
+    const asgari = Number(f.min_pallets);
+    if (!Number.isInteger(asgari) || asgari < 1) yaz(el.min_pallets, t('Asgari sipariş en az 1 palet olmalıdır.'));
+    else if (miktarTamam && agirlikTamam && asgari * pkg > toplamKg) yaz(el.min_pallets, t('Asgari sipariş toplam miktarı aşamaz.'));
+    if (!f.availability) yaz(el.availability, t('Stok durumunu seçin: Hazır Stok ya da tarihli.'));
+    else if (f.availability === 'incoming' && (!f.expected_date || f.expected_date < todayISO())) yaz(el.expected_date, t(f.sale_type === 'port' ? 'Liman teslim için geçerli bir varış tarihi girin.' : 'Bağlantılı mal için geçerli bir stoğa giriş tarihi seçin.'));
+    const fiyatTamam = pozitif(el.seller_price);
+    gerekli(el.city);
     // Palet bazlı fiyat kademeleri (isteğe bağlı): palet sayısı artar, fiyat bir öncekinden yüksek olmaz
-    const tiers = [], rows = [...form.querySelectorAll('.tier-row')];
-    let prevMin = 1, prevPrice = Number(f.seller_price);
-    for (const r of rows) {
-      const mn = r.querySelector('[data-tier=min]').value, pr = r.querySelector('[data-tier=price]').value;
-      if (mn === '' && pr === '') continue;
-      const m = Number(mn), p = Number(pr);
-      if (mn === '' || pr === '' || !Number.isInteger(m) || m <= prevMin || !(p > 0) || p > prevPrice) return say(note, ambTxt(t('Fiyat kademeleri geçersiz: palet sayısı artmalı, fiyat bir öncekinden yüksek olmamalı.')), 'err');
+    const tiers = [];
+    let prevMin = 1, prevPrice = fiyatTamam ? Number(f.seller_price) : Infinity;
+    for (const r of form.querySelectorAll('.tier-row')) {
+      const mi = r.querySelector('[data-tier=min]'), pi = r.querySelector('[data-tier=price]');
+      if (mi.value === '' && pi.value === '' && !mi.validity.badInput && !pi.validity.badInput) continue;
+      const m = Number(mi.value), p = Number(pi.value);
+      const kotu = mi.value === '' || !Number.isInteger(m) || m <= prevMin ? mi : (pi.value === '' || !(p > 0) || p > prevPrice ? pi : null);
+      if (kotu) { yaz(kotu, t('Fiyat kademeleri geçersiz: palet sayısı artmalı, fiyat bir öncekinden yüksek olmamalı.')); break; }
       tiers.push({ min_pallets: m, price: p }); prevMin = m; prevPrice = p;
     }
-    if (!f.availability) return say(note, t('Stok durumunu seçin: Hazır Stok ya da tarihli.'), 'err');
-    if (f.availability === 'incoming' && (!f.expected_date || f.expected_date < todayISO())) return say(note, t(f.sale_type === 'port' ? 'Liman teslim için geçerli bir varış tarihi girin.' : 'Bağlantılı mal için geçerli bir stoğa giriş tarihi seçin.'), 'err');
-    const pkg = palletKg();
-    if (!(pkg >= 100 && pkg <= 5000)) return say(note, ambTxt(t('Palet ağırlığı 100 ile 5000 kg arasında olmalıdır.')), 'err');
-    if (pkg > Number(f.quantity) * (f.unit === 'ton' ? 1000 : 1)) return say(note, ambTxt(t('Toplam miktar en az 1 palet olmalıdır.')), 'err');
-    const asgari = Number(f.min_pallets);
-    if (!Number.isInteger(asgari) || asgari < 1) return say(note, ambTxt(t('Asgari sipariş en az 1 palet olmalıdır.')), 'err');
-    if (asgari * pkg > Number(f.quantity) * (f.unit === 'ton' ? 1000 : 1)) return say(note, ambTxt(t('Asgari sipariş toplam miktarı aşamaz.')), 'err');
+    const dosya = el.tds && el.tds.files && el.tds.files[0];
+    if (dosya && (dosya.type !== 'application/pdf' || dosya.size > 5 * 1024 * 1024)) yaz(el.tds, t('TDS dosyası en fazla 5 MB ve PDF olmalıdır.'));
+    if (isaretle(form, hatalar, note)) { note.dataset.alan = '1'; return; }
+    delete note.dataset.alan;
+    const a = {};
+    form.querySelectorAll('[data-attr]').forEach(x => { if (x.value !== '') a[x.dataset.attr] = x.type === 'number' ? Number(x.value) : x.value; });
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true; say(note, t('Gönderiliyor...'));
     // İsteğe bağlı TDS (PDF, en fazla 5 MB) — kendi klasörüne yüklenir
     let tdsPath = null;
-    const dosya = form.elements.tds && form.elements.tds.files && form.elements.tds.files[0];
     if (dosya) {
-      if (dosya.type !== 'application/pdf' || dosya.size > 5 * 1024 * 1024) { btn.disabled = false; return say(note, t('TDS dosyası en fazla 5 MB ve PDF olmalıdır.'), 'err'); }
       tdsPath = me.id + '/' + Date.now() + '-' + dosya.name.replace(/[^A-Za-z0-9._-]/g, '_');
       const up = await sb.storage.from('tds').upload(tdsPath, dosya, { contentType: 'application/pdf' });
       if (up.error) { btn.disabled = false; return say(note, t('TDS yüklenemedi: {m}', { m: up.error.message }), 'err'); }
