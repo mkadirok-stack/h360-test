@@ -39,6 +39,7 @@
   let timer = null;
 
   async function pay(o) {
+    const vergi = H.antrepo(o) ? '(' + H.teslimAdi(o) + ', Vergiler Hariç)' : '(KDV dahil)';
     const r = await sb.rpc('order_payment_info', { p_id: o.id });
     if (r.error) return '<p class="form-note err">' + esc(r.error.message) + '</p>';
     const p = r.data, fx = H.fx && H.fx.usd_sell;
@@ -46,7 +47,7 @@
       '<div><dt>Banka</dt><dd>' + esc(p.bank || '') + '</dd></div>' +
       '<div><dt>IBAN</dt><dd><b>' + esc(p.iban || '') + '</b></dd></div>' +
       '<div><dt>Hesap Sahibi</dt><dd>' + esc(p.account_name || '') + '</dd></div>' +
-      '<div><dt>Tutar</dt><dd><b>' + money(p.total) + '</b> (KDV dahil)' + (fx ? '<br><small>' + H.tl(p.total, fx) + ' — bilgi amaçlı; faturalandırma fatura tarihindeki TCMB döviz satış kuru ile yapılır</small>' : '') + '</dd></div>' +
+      '<div><dt>Tutar</dt><dd><b>' + money(p.total) + '</b> ' + vergi + (fx ? '<br><small>' + H.tl(p.total, fx) + ' — bilgi amaçlı; faturalandırma fatura tarihindeki TCMB döviz satış kuru ile yapılır</small>' : '') + '</dd></div>' +
       '<div><dt>Açıklama</dt><dd><b>' + esc(p.proforma_no) + '</b> yazınız</dd></div></dl>' +
       '<p class="hint">Ödeme sonrası teyit için bizimle iletişime geçebilirsiniz.</p></div>';
   }
@@ -65,8 +66,8 @@
     }
     if (o.status === 'signed_uploaded' || o.status === 'paid') ek = await pay(o);
     return '<article class="card listing" id="o' + o.id + '"><h3>' + esc(o.proforma_no) + ' <span class="badge ' + s[1] + '">' + esc(s[0]) + '</span></h3>' +
-      '<p class="meta">' + esc(o.title) + ' · ' + o.pallets + ' ' + H.ambSwap('Palet', o) + ' · ' + num(o.quantity) + ' ' + esc(H.cap(o.unit)) + '</p>' +
-      '<p class="meta">Birim Fiyat ' + money(o.unit_price) + ' · Ara Toplam ' + money(o.subtotal) + ' · KDV %' + num(o.vat_pct) + ' · <b>Toplam ' + money(o.total) + '</b></p>' +
+      '<p class="meta">' + H.antrepoChip(o) + ' ' + esc(o.title) + ' · ' + o.pallets + ' ' + H.ambSwap('Palet', o) + ' · ' + num(o.quantity) + ' ' + esc(H.cap(o.unit)) + '</p>' +
+      '<p class="meta">Birim Fiyat ' + money(o.unit_price) + ' · Ara Toplam ' + money(o.subtotal) + (H.antrepo(o) ? ' · Vergiler Hariç' : ' · KDV %' + num(o.vat_pct)) + ' · <b>Toplam ' + money(o.total) + '</b></p>' +
       '<p class="meta">Sipariş tarihi: ' + dateTR(o.created_at) + '</p>' + ek + '</article>';
   }
 
