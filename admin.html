@@ -199,18 +199,27 @@
     const rows = exList.filter(x => (!exCountry || x.country === exCountry) && (!exStatus || x.status === exStatus) && (!exType || x.lead_type === exType));
     view.innerHTML = '<p class="sub">Hedef ülkelerde plastik işleyen firma adayları. Ajan bulur ve firmanın kendi sitesinden kurumsal e-postayı doğrular. <b>Bu sayfadan mail gitmez</b>; uygun olanları onaylayın, mail adımı ayrıca açılacak.</p>' +
       (r.error ? '<p class="form-note err">Bu özellik henüz kurulmamış olabilir: ' + esc(r.error.message) + '</p>' : '') +
-      '<p>İncelenecek: <b>' + sayi('new') + '</b> · Onaylı: <b>' + sayi('approved') + '</b> · Reddedilen: ' + sayi('rejected') + ' · E-postası yok: ' + sayi('unreachable') + '</p>' +
+      '<p>İncelenecek: <b>' + sayi('new') + '</b> · Onaylı: <b>' + sayi('approved') + '</b> · Reddedilen: ' + sayi('rejected') + ' · <b>E-postası eksik (ajan arıyor): ' + sayi('unreachable') + '</b></p>' +
       '<p><select id="ex-c"><option value="">Tüm ülkeler</option>' + ulkeler.map(u => '<option' + (u === exCountry ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select> ' +
       '<select id="ex-s"><option value="">Tüm durumlar</option>' + Object.keys(EXST).map(k => '<option value="' + k + '"' + (k === exStatus ? ' selected' : '') + '>' + EXST[k] + '</option>').join('') + '</select> ' +
       '<select id="ex-t"><option value="">Üretici + ticaret</option>' + Object.keys(EXTYPE).map(k => '<option value="' + k + '"' + (k === exType ? ' selected' : '') + '>' + EXTYPE[k] + '</option>').join('') + '</select></p>' +
       (rows.length ? '<div class="tablewrap"><table class="table"><thead><tr><th>Ülke</th><th>Firma</th><th>Ne üretiyor</th><th>İletişim</th><th>Durum</th><th></th></tr></thead><tbody>' + rows.map(x =>
-        '<tr><td>' + esc(x.country) + '<br><small>' + esc(x.city) + '</small></td><td><b>' + esc(x.company) + '</b><br><a target="_blank" rel="noopener" href="' + esc(x.website) + '">' + esc(x.website) + '</a>' + (x.source_url ? '<br><small><a target="_blank" rel="noopener" href="' + esc(x.source_url) + '">kaynak</a></small>' : '') + '</td><td><b>' + esc(EXTYPE[x.lead_type] || '') + '</b><br>' + esc(x.activity) + (x.found_via ? '<br><small>' + esc(x.found_via) + '</small>' : '') + '</td><td>' + esc(x.email || '—') + '</td><td>' + esc(EXST[x.status] || x.status) + '</td><td>' +
-        (['new', 'approved', 'rejected'].includes(x.status) ? (x.status !== 'approved' ? '<button class="btn btn-sm" data-exs="approved" data-id="' + x.id + '" type="button">Onayla</button> ' : '') + (x.status !== 'rejected' ? '<button class="btn btn-sm btn-dark" data-exs="rejected" data-id="' + x.id + '" type="button">Reddet</button>' : '') : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="sub">Henüz aday yok. Ajan açılınca burada görünecek.</p>');
+        '<tr><td>' + esc(x.country) + '<br><small>' + esc(x.city) + '</small></td><td><b>' + esc(x.company) + '</b><br><a target="_blank" rel="noopener" href="' + esc(x.website) + '">' + esc(x.website) + '</a>' + (x.source_url ? '<br><small><a target="_blank" rel="noopener" href="' + esc(x.source_url) + '">kaynak</a></small>' : '') + '</td><td><b>' + esc(EXTYPE[x.lead_type] || '') + '</b><br>' + esc(x.activity) + (x.found_via ? '<br><small>' + esc(x.found_via) + '</small>' : '') + '</td><td>' + esc(x.email || '—') + (x.status === 'unreachable' ? '<br><small>Otomatik deneme: ' + (x.contact_attempts || 0) + '/3' + (x.last_attempt_at ? ' · son: ' + dateTR(x.last_attempt_at) : '') + '</small>' + (x.contact_url ? '<br><small><a target="_blank" rel="noopener" href="' + esc(x.contact_url) + '">iletişim sayfası</a></small>' : '') + (x.note ? '<br><small>' + esc(x.note) + '</small>' : '') : '') + '</td><td>' + esc(EXST[x.status] || x.status) + '</td><td>' +
+        (['new', 'approved', 'rejected'].includes(x.status) ? (x.status !== 'approved' ? '<button class="btn btn-sm" data-exs="approved" data-id="' + x.id + '" type="button">Onayla</button> ' : '') + (x.status !== 'rejected' ? '<button class="btn btn-sm btn-dark" data-exs="rejected" data-id="' + x.id + '" type="button">Reddet</button>' : '') : x.status === 'unreachable' ? '<input data-exe="' + x.id + '" type="email" placeholder="e-posta yazın" style="width:150px"> <button class="btn btn-sm" data-exm="' + x.id + '" type="button">Kaydet</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="sub">Henüz aday yok. Ajan açılınca burada görünecek.</p>');
     document.getElementById('ex-c').onchange = e => { exCountry = e.target.value; renderExport(); };
     document.getElementById('ex-t').onchange = e => { exType = e.target.value; renderExport(); };
     document.getElementById('ex-s').onchange = e => { exStatus = e.target.value; renderExport(); };
   }
   view.addEventListener('click', async e => {
+    const m = e.target.closest('[data-exm]');
+    if (m) {
+      const inp = view.querySelector('[data-exe="' + m.dataset.exm + '"]');
+      if (!inp || !inp.value.trim()) { say('E-posta adresini yazın.', 'err'); return; }
+      m.disabled = true;
+      const y = await sb.rpc('admin_export_lead_set_email', { p_id: Number(m.dataset.exm), p_email: inp.value.trim() });
+      if (y.error) { say(y.error.message, 'err'); m.disabled = false; return; }
+      say(''); renderExport(); return;
+    }
     const b = e.target.closest('[data-exs]'); if (!b) return;
     b.disabled = true;
     const x = await sb.rpc('admin_export_lead_set_status', { p_id: Number(b.dataset.id), p_status: b.dataset.exs });
