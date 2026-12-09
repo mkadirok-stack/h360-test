@@ -38,7 +38,7 @@
   let prospects = [], mailLog = [];
   let requests = [], sectorsL = [], materialsL = [], brandsL = [], productsL = [];
 
-  const TABS = [['agents', 'Ajan Ofisi'], ['pending', 'Bekleyen'], ['published', 'Yayında'], ['rejected', 'Reddedilen'], ['orders', 'Siparişler'], ['requests', 'Ürün Talepleri'], ['members', 'Üyeler'], ['catalog', 'Katalog'], ['marketing', 'Pazarlama'], ['prices', 'Fiyat Duyuruları'], ['news', 'Haberler'], ['stats', 'İstatistik']];
+  const TABS = [['agents', 'Ajan Ofisi'], ['pending', 'Bekleyen'], ['published', 'Yayında'], ['rejected', 'Reddedilen'], ['orders', 'Siparişler'], ['proforma', 'Proforma Oluştur'], ['requests', 'Ürün Talepleri'], ['members', 'Üyeler'], ['catalog', 'Katalog'], ['marketing', 'Pazarlama'], ['prices', 'Fiyat Duyuruları'], ['news', 'Haberler'], ['stats', 'İstatistik']];
   const num = v => (v === '' || v === null || v === undefined) ? null : Number(v);
   const listOf = (sp, m) => Math.round(sp * (1 + m / 100) * 100) / 100;
 
@@ -109,10 +109,86 @@
     await loadOrders(); render();
   });
 
+
+  // ---------- PROFORMA OLUŞTUR (elle hazırlanan proforma: sistem PDF'i + isteğe bağlı e-posta)
+  const PFST = { new: 'Hazırlanıyor…', done: 'Hazır', error: 'Hata' };
+  let pfList = [], pfPoll = null;
+  const pfRow = i => '<tr data-pr="' + i + '"><td><input data-k="urun" placeholder="Örn. LLDPE SİBUR 20200FE" style="min-width:220px"></td><td><input data-k="palet" type="number" min="0" step="1" style="width:70px"></td><td><input data-k="miktar" type="number" min="0" step="any" style="width:90px"></td><td><input data-k="birim" value="ton" style="width:60px"></td><td><input data-k="fiyat" type="number" min="0" step="any" style="width:100px"></td><td><input data-k="kdv" type="number" min="0" step="any" value="20" style="width:60px"></td><td><button type="button" class="btn btn-sm" data-prdel="1">Sil</button></td></tr>';
+  async function pfLoad() {
+    const r = await sb.from('manual_proformas').select('id,created_at,proforma_no,payload,to_email,status,pdf_path,mailed,error').order('id', { ascending: false }).limit(30);
+    pfList = r.error ? [] : r.data;
+    return r.error ? r.error.message : '';
+  }
+  async function pfHistory() {
+    const box = document.getElementById('pf-list'); if (!box) return;
+    const rows = await Promise.all(pfList.map(async x => {
+      let link = '';
+      if (x.pdf_path) { const sg = await sb.storage.from('order-docs').createSignedUrl(x.pdf_path, 3600); if (sg.data) link = '<a target="_blank" rel="noopener" href="' + esc(sg.data.signedUrl) + '">PDF’i indir</a>'; }
+      const mail = x.to_email ? (x.status === 'done' ? (x.mailed ? '✉️ gönderildi: ' : '⚠️ gitmedi: ') : '') + esc(x.to_email) : '—';
+      return '<tr><td>' + dateTR(x.created_at) + '</td><td><b>' + esc(x.proforma_no) + '</b></td><td>' + esc((x.payload.alici || {}).unvan) + '</td><td>' + esc(PFST[x.status] || x.status) + (x.error ? '<br><small>' + esc(x.error) + '</small>' : '') + '</td><td>' + mail + '</td><td>' + link + '</td></tr>';
+    }));
+    box.innerHTML = rows.length ? '<div class="tablewrap"><table class="table"><thead><tr><th>Tarih</th><th>No</th><th>Alıcı</th><th>Durum</th><th>E-posta</th><th>Belge</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<p class="sub">Henüz elle proforma yok.</p>';
+  }
+  async function renderProforma() {
+    clearInterval(pfPoll);
+    const hata = await pfLoad();
+    if (tab !== 'proforma') return;
+    const bugun = new Date().toISOString().slice(0, 10);
+    view.innerHTML = '<p class="sub">Elle proforma hazırlayın: sistemin proforma PDF’i üretilir (IBAN ve firma bilgileri otomatik gelir). Siteye sipariş olarak düşmez. E-posta adresi yazarsanız PDF ek olarak gönderilir.</p>' +
+      (hata ? '<p class="form-note err">Bu özellik henüz kurulmamış olabilir: ' + esc(hata) + '</p>' : '') +
+      '<form id="pf-form" class="filters" style="display:block"><h3>Alıcı</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">' +
+      '<label>Unvan *<input name="unvan" required></label><label>Vergi dairesi / no<input name="vergi"></label><label>Adres<input name="adres"></label><label>İletişim (yetkili, telefon)<input name="iletisim"></label></div>' +
+      '<h3 style="margin-top:18px">Ürünler (fiyat USD)</h3><div class="tablewrap"><table class="table"><thead><tr><th>Ürün *</th><th>Palet</th><th>Miktar *</th><th>Birim</th><th>Birim fiyat *</th><th>KDV %</th><th></th></tr></thead><tbody id="pf-rows">' + pfRow(0) + '</tbody></table></div>' +
+      '<p><button type="button" class="btn btn-sm" id="pf-add">+ Satır ekle</button></p>' +
+      '<h3 style="margin-top:18px">Koşullar</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">' +
+      '<label>Teslim şekli<select name="teslim"><option value="domestic">Milli (KDV’li)</option><option value="bonded">Antrepo Devir (vergiler hariç)</option><option value="port">Liman Teslim (vergiler hariç)</option></select></label>' +
+      '<label>Teslim yeri / açıklama<input name="teslim_metni" placeholder="Örn. Mersin depo teslim"></label>' +
+      '<label>Ambalaj<select name="ambalaj"><option>Paletli (1500 kg)</option><option>Big Bag</option></select></label>' +
+      '<label>Tahmini yükleme<input name="yukleme" placeholder="Örn. Hazır stok: ödeme sonrası 2 iş günü"></label>' +
+      '<label>Üretici<input name="uretici"></label><label>Menşei<input name="mensei"></label>' +
+      '<label>Tarih<input name="tarih" type="date" value="' + bugun + '"></label><label>Geçerlilik (gün)<input name="gun" type="number" min="1" value="3"></label></div>' +
+      '<h3 style="margin-top:18px">Gönderim</h3><label>E-posta (boş bırakırsanız yalnız PDF üretilir)<input name="eposta" type="email" placeholder="alici@firma.com"></label>' +
+      '<p style="margin-top:14px"><button class="btn" type="submit" id="pf-go">PDF oluştur' + '</button> <span id="pf-msg" class="form-note"></span></p></form>' +
+      '<h3 style="margin-top:24px">Son proformalar</h3><div id="pf-list"></div>';
+    pfHistory();
+    if (pfList.some(x => x.status === 'new')) pfWatch();
+  }
+  function pfWatch() {
+    let n = 0; clearInterval(pfPoll);
+    pfPoll = setInterval(async () => {
+      if (tab !== 'proforma' || ++n > 24) { clearInterval(pfPoll); return; }
+      await pfLoad(); await pfHistory();
+      if (!pfList.some(x => x.status === 'new')) clearInterval(pfPoll);
+    }, 5000);
+  }
+  view.addEventListener('click', e => {
+    if (e.target.id === 'pf-add') { document.getElementById('pf-rows').insertAdjacentHTML('beforeend', pfRow(Date.now())); }
+    const d = e.target.closest('[data-prdel]');
+    if (d) { const tb = document.getElementById('pf-rows'); if (tb.rows.length > 1) d.closest('tr').remove(); }
+  });
+  view.addEventListener('submit', async e => {
+    if (e.target.id !== 'pf-form') return;
+    e.preventDefault();
+    const f = e.target, msgEl = document.getElementById('pf-msg'), btn = document.getElementById('pf-go');
+    const kalemler = [...document.querySelectorAll('#pf-rows tr')].map(tr => { const o = {}; tr.querySelectorAll('[data-k]').forEach(i => o[i.dataset.k] = i.value.trim()); return o; }).filter(k => k.urun || k.miktar || k.fiyat);
+    const bad = kalemler.findIndex(k => !k.urun || !(Number(k.miktar) > 0) || !(Number(k.fiyat) > 0));
+    if (!kalemler.length || bad >= 0) { msgEl.className = 'form-note err'; msgEl.textContent = kalemler.length ? 'Satır ' + (bad + 1) + ': ürün, miktar ve birim fiyat gerekli.' : 'En az bir ürün satırı doldurun.'; return; }
+    const mail = f.eposta.value.trim();
+    if (mail && !confirm('PDF ' + mail + ' adresine e-posta ile gönderilecek. Onaylıyor musunuz?')) return;
+    btn.disabled = true; msgEl.className = 'form-note'; msgEl.textContent = 'Kaydediliyor…';
+    const payload = { alici: { unvan: f.unvan.value.trim(), vergi: f.vergi.value.trim(), adres: f.adres.value.trim(), iletisim: f.iletisim.value.trim() }, kalemler,
+      tarih: f.tarih.value, gecerlilik_gun: Number(f.gun.value) || 3, teslim: f.teslim.value, teslim_metni: f.teslim_metni.value.trim(), ambalaj: f.ambalaj.value, yukleme: f.yukleme.value.trim(), uretici: f.uretici.value.trim(), mensei: f.mensei.value.trim() };
+    const r = await sb.rpc('admin_manual_proforma_create', { p_payload: payload, p_email: mail || null });
+    btn.disabled = false;
+    if (r.error) { msgEl.className = 'form-note err'; msgEl.textContent = r.error.message; return; }
+    msgEl.className = 'form-note ok'; msgEl.textContent = 'Kaydedildi, PDF hazırlanıyor (yaklaşık 1 dakika)…';
+    await pfLoad(); await pfHistory(); pfWatch();
+  });
+
   function renderTabs() {
     tabsEl.innerHTML = TABS.map(([k, n]) => {
       const cnt = k === 'requests' ? talepL.filter(r => r.status === 'new').length : k === 'orders' ? ordersL.filter(o => ['proforma_pending', 'proforma_sent', 'signed_uploaded'].includes(o.status)).length : k === 'members' ? members.length : k === 'news' ? newsL.length : k === 'prices' ? priceL.length : k === 'marketing' ? prospects.filter(x => ['unreachable', 'bounced'].includes(x.status)).length : k === 'catalog' ? requests.filter(r => ['pending', 'needs_confirmation', 'confirmed_different'].includes(r.status)).length : listings.filter(x => x.status === k).length;
-      return '<button class="tab' + (k === tab ? ' active' : '') + '" data-tab="' + k + '" type="button">' + n + (k === 'agents' || k === 'stats' ? '' : ' (' + cnt + ')') + '</button>';
+      return '<button class="tab' + (k === tab ? ' active' : '') + '" data-tab="' + k + '" type="button">' + n + (k === 'agents' || k === 'stats' || k === 'proforma' ? '' : ' (' + cnt + ')') + '</button>';
     }).join('');
   }
 
@@ -247,7 +323,7 @@
 
   function render() {
     renderTabs();
-    tab === 'agents' ? renderAgents() : tab === 'orders' ? renderOrders() : tab === 'requests' ? renderTalep() : tab === 'stats' ? renderStats() : tab === 'prices' ? renderPrices() : tab === 'news' ? renderNews() : tab === 'members' ? renderMembers() : tab === 'catalog' ? renderCatalog() : tab === 'marketing' ? renderMarketing() : renderListings();
+    tab === 'agents' ? renderAgents() : tab === 'orders' ? renderOrders() : tab === 'proforma' ? renderProforma() : tab === 'requests' ? renderTalep() : tab === 'stats' ? renderStats() : tab === 'prices' ? renderPrices() : tab === 'news' ? renderNews() : tab === 'members' ? renderMembers() : tab === 'catalog' ? renderCatalog() : tab === 'marketing' ? renderMarketing() : renderListings();
   }
 
   function exportCSV() {
