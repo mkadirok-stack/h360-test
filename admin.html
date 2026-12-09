@@ -38,7 +38,7 @@
   let prospects = [], mailLog = [];
   let requests = [], sectorsL = [], materialsL = [], brandsL = [], productsL = [];
 
-  const TABS = [['agents', 'Ajan Ofisi'], ['pending', 'Bekleyen'], ['published', 'Yayında'], ['rejected', 'Reddedilen'], ['orders', 'Siparişler'], ['proforma', 'Proforma Oluştur'], ['requests', 'Ürün Talepleri'], ['members', 'Üyeler'], ['catalog', 'Katalog'], ['marketing', 'Pazarlama'], ['prices', 'Fiyat Duyuruları'], ['news', 'Haberler'], ['stats', 'İstatistik']];
+  const TABS = [['agents', 'Ajan Ofisi'], ['pending', 'Bekleyen'], ['published', 'Yayında'], ['rejected', 'Reddedilen'], ['orders', 'Siparişler'], ['proforma', 'Proforma Oluştur'], ['export', 'İhracat'], ['requests', 'Ürün Talepleri'], ['members', 'Üyeler'], ['catalog', 'Katalog'], ['marketing', 'Pazarlama'], ['prices', 'Fiyat Duyuruları'], ['news', 'Haberler'], ['stats', 'İstatistik']];
   const num = v => (v === '' || v === null || v === undefined) ? null : Number(v);
   const listOf = (sp, m) => Math.round(sp * (1 + m / 100) * 100) / 100;
 
@@ -185,10 +185,40 @@
     await pfLoad(); await pfHistory(); pfWatch();
   });
 
+
+  // ---------- İHRACAT (hedef ülke firma adayları; mail gönderimi yok — önce listeyi onaylarsınız)
+  const EXST = { new: 'İncelenecek', approved: 'Onaylı', rejected: 'Reddedildi', unreachable: 'E-posta yok', contacted: 'Yazıldı', replied: 'Cevap verdi' };
+  let exList = [], exCountry = '', exStatus = '';
+  async function renderExport() {
+    const r = await sb.from('export_leads').select('*').order('id', { ascending: false }).limit(1000);
+    if (tab !== 'export') return;
+    exList = r.error ? [] : r.data;
+    const ulkeler = [...new Set(exList.map(x => x.country))].sort();
+    const sayi = k => exList.filter(x => x.status === k).length;
+    const rows = exList.filter(x => (!exCountry || x.country === exCountry) && (!exStatus || x.status === exStatus));
+    view.innerHTML = '<p class="sub">Hedef ülkelerde plastik işleyen firma adayları. Ajan bulur ve firmanın kendi sitesinden kurumsal e-postayı doğrular. <b>Bu sayfadan mail gitmez</b>; uygun olanları onaylayın, mail adımı ayrıca açılacak.</p>' +
+      (r.error ? '<p class="form-note err">Bu özellik henüz kurulmamış olabilir: ' + esc(r.error.message) + '</p>' : '') +
+      '<p>İncelenecek: <b>' + sayi('new') + '</b> · Onaylı: <b>' + sayi('approved') + '</b> · Reddedilen: ' + sayi('rejected') + ' · E-postası yok: ' + sayi('unreachable') + '</p>' +
+      '<p><select id="ex-c"><option value="">Tüm ülkeler</option>' + ulkeler.map(u => '<option' + (u === exCountry ? ' selected' : '') + '>' + esc(u) + '</option>').join('') + '</select> ' +
+      '<select id="ex-s"><option value="">Tüm durumlar</option>' + Object.keys(EXST).map(k => '<option value="' + k + '"' + (k === exStatus ? ' selected' : '') + '>' + EXST[k] + '</option>').join('') + '</select></p>' +
+      (rows.length ? '<div class="tablewrap"><table class="table"><thead><tr><th>Ülke</th><th>Firma</th><th>Ne üretiyor</th><th>İletişim</th><th>Durum</th><th></th></tr></thead><tbody>' + rows.map(x =>
+        '<tr><td>' + esc(x.country) + '<br><small>' + esc(x.city) + '</small></td><td><b>' + esc(x.company) + '</b><br><a target="_blank" rel="noopener" href="' + esc(x.website) + '">' + esc(x.website) + '</a>' + (x.source_url ? '<br><small><a target="_blank" rel="noopener" href="' + esc(x.source_url) + '">kaynak</a></small>' : '') + '</td><td>' + esc(x.activity) + '</td><td>' + esc(x.email || '—') + '</td><td>' + esc(EXST[x.status] || x.status) + '</td><td>' +
+        (['new', 'approved', 'rejected'].includes(x.status) ? (x.status !== 'approved' ? '<button class="btn btn-sm" data-exs="approved" data-id="' + x.id + '" type="button">Onayla</button> ' : '') + (x.status !== 'rejected' ? '<button class="btn btn-sm btn-dark" data-exs="rejected" data-id="' + x.id + '" type="button">Reddet</button>' : '') : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="sub">Henüz aday yok. Ajan açılınca burada görünecek.</p>');
+    document.getElementById('ex-c').onchange = e => { exCountry = e.target.value; renderExport(); };
+    document.getElementById('ex-s').onchange = e => { exStatus = e.target.value; renderExport(); };
+  }
+  view.addEventListener('click', async e => {
+    const b = e.target.closest('[data-exs]'); if (!b) return;
+    b.disabled = true;
+    const x = await sb.rpc('admin_export_lead_set_status', { p_id: Number(b.dataset.id), p_status: b.dataset.exs });
+    if (x.error) { say(x.error.message, 'err'); b.disabled = false; return; }
+    renderExport();
+  });
+
   function renderTabs() {
     tabsEl.innerHTML = TABS.map(([k, n]) => {
       const cnt = k === 'requests' ? talepL.filter(r => r.status === 'new').length : k === 'orders' ? ordersL.filter(o => ['proforma_pending', 'proforma_sent', 'signed_uploaded'].includes(o.status)).length : k === 'members' ? members.length : k === 'news' ? newsL.length : k === 'prices' ? priceL.length : k === 'marketing' ? prospects.filter(x => ['unreachable', 'bounced'].includes(x.status)).length : k === 'catalog' ? requests.filter(r => ['pending', 'needs_confirmation', 'confirmed_different'].includes(r.status)).length : listings.filter(x => x.status === k).length;
-      return '<button class="tab' + (k === tab ? ' active' : '') + '" data-tab="' + k + '" type="button">' + n + (k === 'agents' || k === 'stats' || k === 'proforma' ? '' : ' (' + cnt + ')') + '</button>';
+      return '<button class="tab' + (k === tab ? ' active' : '') + '" data-tab="' + k + '" type="button">' + n + (k === 'agents' || k === 'stats' || k === 'proforma' || k === 'export' ? '' : ' (' + cnt + ')') + '</button>';
     }).join('');
   }
 
@@ -323,7 +353,7 @@
 
   function render() {
     renderTabs();
-    tab === 'agents' ? renderAgents() : tab === 'orders' ? renderOrders() : tab === 'proforma' ? renderProforma() : tab === 'requests' ? renderTalep() : tab === 'stats' ? renderStats() : tab === 'prices' ? renderPrices() : tab === 'news' ? renderNews() : tab === 'members' ? renderMembers() : tab === 'catalog' ? renderCatalog() : tab === 'marketing' ? renderMarketing() : renderListings();
+    tab === 'agents' ? renderAgents() : tab === 'orders' ? renderOrders() : tab === 'proforma' ? renderProforma() : tab === 'export' ? renderExport() : tab === 'requests' ? renderTalep() : tab === 'stats' ? renderStats() : tab === 'prices' ? renderPrices() : tab === 'news' ? renderNews() : tab === 'members' ? renderMembers() : tab === 'catalog' ? renderCatalog() : tab === 'marketing' ? renderMarketing() : renderListings();
   }
 
   function exportCSV() {
