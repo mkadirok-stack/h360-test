@@ -2,7 +2,7 @@
 (function () {
   const _t = window.t || (s => s);
   const START = 10, END = 16;
-  const num = (window.H360 && window.H360.WA_NUMBER) || '900000000000';
+  const num = (window.H360 && window.H360.WA_NUMBER) || '905323243906';
   let wa = document.getElementById('wa-float');
   if (!wa) {
     wa = document.createElement('a');
