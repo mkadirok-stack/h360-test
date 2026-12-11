@@ -3,5 +3,5 @@ window.H360 = {
   SUPABASE_URL: 'https://gcyfshakpxedieionouz.supabase.co',
   SUPABASE_KEY: 'sb_publishable_0-1bwl2ffiRcHVSXAYjkqQ_0mzdU8ma',
   // WhatsApp numarası (ülke koduyla, + ve boşluk olmadan). Şirket hattı belli olunca değiştirin.
-  WA_NUMBER: '900000000000',
+  WA_NUMBER: '905323243906',
 };
